@@ -41,3 +41,7 @@ create policy "users: delete own stylist messages" on public.stylist_messages fo
 -- Messages are written only by the server (service role), never by the app.
 
 commit;
+
+-- Short visual description per closet item ("red wide-leg trousers"), written
+-- by the server the first time Perene sees the item.
+alter table public.wardrobe_items add column if not exists description text;

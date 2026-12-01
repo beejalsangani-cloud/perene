@@ -1,4 +1,4 @@
-import { Text, View } from "react-native";
+import { View } from "react-native";
 import { Image } from "expo-image";
 import { useProfile } from "~/hooks/useProfile";
 
@@ -18,32 +18,26 @@ function avatarFor(gender?: string | null) {
   return undefined;
 }
 
+// Until the illustrated avatars exist, Perene wears the approved signature P
+// (the app icon artwork) — never a retyped "P": the brand guidelines forbid
+// redrawing the logo.
+const MONOGRAM = require("~/assets/icon.png");
+
 export function PereneAvatar({ size = 40 }: { size?: number }) {
   const { data: profile } = useProfile();
-  const source = avatarFor(profile?.gender);
+  const source = avatarFor(profile?.gender) ?? MONOGRAM;
 
-  if (source) {
-    return (
-      <Image
-        source={source}
-        style={{ width: size, height: size, borderRadius: size / 2 }}
-        contentFit="cover"
-        accessibilityLabel="Perene"
-      />
-    );
-  }
   return (
     <View
       style={{ width: size, height: size, borderRadius: size / 2 }}
-      className="items-center justify-center border border-lime/40 bg-cream"
-      accessibilityLabel="Perene"
+      className="overflow-hidden border border-cream/30"
     >
-      <Text
-        className="font-display-italic text-forest"
-        style={{ fontSize: size * 0.55, lineHeight: size * 0.75 }}
-      >
-        P
-      </Text>
+      <Image
+        source={source}
+        style={{ width: size, height: size }}
+        contentFit="cover"
+        accessibilityLabel="Perene"
+      />
     </View>
   );
 }

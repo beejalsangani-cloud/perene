@@ -1,32 +1,32 @@
 /**
- * Perene wordmark — the "P" is set in Italiana (ornamental serif),
- * scaled ~1.3× relative to the surrounding text. "erene" stays in
- * Playfair Display regular. Pass `className` for size / colour / spacing.
+ * Perene wordmark — the approved logotype, cut from the master logo file
+ * (public/brand/wordmark-mask.png) and drawn as a CSS mask so it takes the
+ * surrounding text colour (forest in the nav, cream in the footer, lime in the
+ * hero). Sized in em, so it scales with the font size it sits in.
+ * Never retype the name in a font where the logo belongs.
  */
-export default function Wordmark({ className = "", italic = false }) {
+const ASPECT = 779 / 181;
+
+export default function Wordmark({ className = "" }) {
   return (
-    <span className={`inline-flex items-baseline tracking-tight ${className}`}>
-      <span
-        style={{
-          fontFamily: "var(--font-italiana)",
-          fontSize: "1.3em",
-          fontWeight: 400,
-          fontStyle: italic ? "italic" : "normal",
-          lineHeight: 1,
-          letterSpacing: "-0.01em",
-        }}
-      >
-        P
-      </span>
-      <span
-        style={{
-          fontFamily: "var(--font-playfair)",
-          fontWeight: 700,
-          fontStyle: italic ? "italic" : "normal",
-        }}
-      >
-        erene
-      </span>
-    </span>
+    <span
+      role="img"
+      aria-label="Perene"
+      className={`inline-block align-baseline ${className}`}
+      style={{
+        height: "1.05em",
+        width: `${1.05 * ASPECT}em`,
+        verticalAlign: "-0.12em",
+        backgroundColor: "currentColor",
+        WebkitMaskImage: "url(/brand/wordmark-mask.png)",
+        maskImage: "url(/brand/wordmark-mask.png)",
+        WebkitMaskSize: "contain",
+        maskSize: "contain",
+        WebkitMaskRepeat: "no-repeat",
+        maskRepeat: "no-repeat",
+        WebkitMaskPosition: "left center",
+        maskPosition: "left center",
+      }}
+    />
   );
 }

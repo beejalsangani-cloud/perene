@@ -58,6 +58,19 @@ function RootNavigator() {
     }
   }, [session, initializing, segments, router]);
 
+  // AI consent (App Store 5.1.2(i)): before the paywall, the quiz, or any AI
+  // feature, the customer must agree to their data going to our AI providers.
+  // Stored on the account, so it's asked once. Profile stays reachable so
+  // anyone can still manage or delete their account.
+  const aiConsented = !!session?.user?.user_metadata?.ai_consent_at;
+  useEffect(() => {
+    if (initializing || !session || aiConsented) return;
+    const [first, second] = segments as string[];
+    if (first === "(auth)" || first === "ai-consent") return;
+    if (first === "(tabs)" && second === "profile") return;
+    router.replace("/ai-consent");
+  }, [initializing, session, aiConsented, segments, router]);
+
   // Hard paywall. Once subscription status is known (customerInfo loaded) and
   // the user has no active membership or trial, every screen routes to the
   // paywall. Two exceptions: the auth stack, and the Profile tab, which must
@@ -65,19 +78,19 @@ function RootNavigator() {
   // guideline 5.1.1(v)). If RevenueCat can't load, customerInfo stays null and
   // the app fails open rather than locking people out.
   useEffect(() => {
-    if (initializing || !session || !customerInfo || isSubscribed) return;
+    if (initializing || !session || !aiConsented || !customerInfo || isSubscribed) return;
     const [first, second] = segments as string[];
-    if (first === "(auth)" || first === "paywall") return;
+    if (first === "(auth)" || first === "paywall" || first === "ai-consent") return;
     if (first === "(tabs)" && second === "profile") return;
     router.push("/paywall");
-  }, [initializing, session, customerInfo, isSubscribed, segments, router]);
+  }, [initializing, session, aiConsented, customerInfo, isSubscribed, segments, router]);
 
   // Onboarding quiz, after the paywall (Paywall → Quiz → Closet). Waits until
   // subscription status is settled so a new user never sees the quiz first;
   // when RevenueCat isn't running (non-iOS, no key) or errors, it fails open
   // like the paywall does. Done = a style picked (isProfileComplete).
   useEffect(() => {
-    if (initializing || !session) return;
+    if (initializing || !session || !aiConsented) return;
     const purchasesLive = Platform.OS === "ios" && isPurchasesConfigured();
     if (purchasesLive && !customerInfo && !customerInfoError) return; // still loading
     if (customerInfo && !isSubscribed) return; // paywall comes first
@@ -89,6 +102,7 @@ function RootNavigator() {
   }, [
     initializing,
     session,
+    aiConsented,
     customerInfo,
     customerInfoError,
     isSubscribed,
@@ -114,6 +128,7 @@ function RootNavigator() {
       />
       <Stack.Screen name="outfits/[id]" options={{ animation: "slide_from_right" }} />
       <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: "fade" }} />
+      <Stack.Screen name="ai-consent" options={{ gestureEnabled: false, animation: "fade" }} />
       <Stack.Screen
         name="paywall"
         options={{ presentation: "modal", animation: "slide_from_bottom" }}

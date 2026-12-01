@@ -21,6 +21,8 @@ export default function PrivacyPage() {
             <><strong>Account details:</strong> your email address, password (stored securely by our authentication provider, never visible to us), optional first name, and whether you opted in to marketing emails.</>,
             <><strong>Style profile:</strong> your answers to the style quiz, such as gender, age range, body type, style preferences, colors, typical occasions, lifestyle, and budget. You choose what to share.</>,
             <><strong>Closet photos:</strong> pictures of clothing you take or upload, plus the descriptions we generate for them (category, color, season, notes).</>,
+            <><strong>Conversations with Perene:</strong> if you use Perene, our AI stylist, the messages you send, photos you share with her (for example, a piece you&rsquo;re thinking of buying), and her replies.</>,
+            <><strong>Style memory:</strong> short notes Perene keeps about your preferences from your chats (for example, &ldquo;prefers flats&rdquo;), so suggestions get more personal. You can see, edit, or delete them in the app under Profile.</>,
             <><strong>Outfits and activity:</strong> outfits we generate for you, looks you save, the occasions you describe, and items you mark as worn.</>,
             <><strong>Location:</strong> a city or location you enter so we can factor in the weather. We do not track your device&rsquo;s precise location in the background.</>,
           ]}
@@ -55,10 +57,28 @@ export default function PrivacyPage() {
 
       <Section title="AI processing">
         <p>
-          Perene uses artificial intelligence from Anthropic to analyze closet photos and generate
-          outfit suggestions. To do this, we send the relevant photo or your style profile and closet
-          descriptions to Anthropic&rsquo;s service, which processes it and returns a result. AI
-          suggestions can be imperfect, so use your own judgment.
+          Perene&rsquo;s styling is powered by artificial intelligence from Anthropic (Claude). Before
+          any of your information is sent to an AI service, the app tells you what will be sent and
+          to whom, and asks for your permission. With your permission, we send only what each
+          request needs: for example, a closet photo to describe it, or your style profile, closet
+          descriptions, style memory, and your message to create outfits. Anthropic processes the
+          request and returns a result to us. We use remove.bg to remove backgrounds from closet
+          photos.
+        </p>
+        <p>
+          AI suggestions can be imperfect, so use your own judgment. Perene is an AI, not a person,
+          and does not give medical, mental-health, legal, or financial advice.
+        </p>
+      </Section>
+
+      <Section title="Safety">
+        <p>
+          To keep Perene safe, photos are automatically checked before they are saved. Photos that
+          appear to contain nudity, sexual content, minors in a revealing or suggestive context,
+          graphic violence, self-harm, or hate symbols are rejected and not stored. If a message to
+          Perene suggests someone may be in crisis, Perene responds with information about free,
+          confidential support (such as the 988 Suicide &amp; Crisis Lifeline) instead of styling,
+          and nothing from that conversation is added to your style memory.
         </p>
       </Section>
 
@@ -68,7 +88,7 @@ export default function PrivacyPage() {
           items={[
             <><strong>Supabase:</strong> database, account sign-in, and photo storage.</>,
             <><strong>Vercel:</strong> website and server hosting, and usage analytics.</>,
-            <><strong>Anthropic:</strong> AI analysis of photos and outfit generation.</>,
+            <><strong>Anthropic:</strong> AI analysis of photos, outfit generation, and Perene&rsquo;s conversations, with your permission.</>,
             <><strong>remove.bg:</strong> removing backgrounds from closet photos.</>,
             <><strong>Open-Meteo:</strong> weather forecasts for the location you enter.</>,
             <><strong>Unsplash:</strong> style inspiration images (we send search terms, not your personal details).</>,
@@ -92,7 +112,9 @@ export default function PrivacyPage() {
       <Section title="How long we keep it">
         <p>
           We keep your information for as long as your account is active. When you delete your
-          account, we delete your profile, closet photos, outfits, and saved looks. Limited records
+          account, we delete your profile, closet photos, outfits, saved looks, conversations with
+          Perene, photos shared in chat, and Perene&rsquo;s style memory. You can also clear your
+          conversation or Perene&rsquo;s memory at any time in the app. Limited records
           may remain in backups for a short period, or longer where the law requires it.
         </p>
       </Section>

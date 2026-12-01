@@ -70,12 +70,28 @@ export default function TermsPage() {
         <p>You agree not to:</p>
         <List
           items={[
-            "Upload anything unlawful, sexually explicit, hateful, or that infringes someone else's rights.",
+            "Upload or share anything unlawful, nude, sexually explicit, violent, hateful, or that infringes someone else's rights.",
+            "Upload any image of a minor in a revealing or suggestive context. We report child sexual abuse material to the authorities as required by law.",
+            "Harass, threaten, or abuse anyone, or try to make Perene produce harmful, explicit, or misleading content.",
             "Attempt to access other users' data or interfere with or overload the Service.",
             "Scrape, copy, reverse engineer, or resell the Service, or use it to build a competing product.",
             "Use the Service for any illegal purpose.",
           ]}
         />
+      </Section>
+
+      <Section title="5a. Perene, your AI stylist">
+        <p>
+          Perene is an artificial intelligence, not a person. Her suggestions are for style
+          inspiration only and are not professional advice of any kind, including medical,
+          mental-health, legal, or financial advice. Photos you upload are automatically checked, and
+          we may reject or remove content that breaks these Terms.
+        </p>
+        <p>
+          Perene is not a crisis or emergency service. If you are thinking about harming yourself or
+          are in crisis, call or text 988 (Suicide &amp; Crisis Lifeline, US) or call 911 if you are
+          in immediate danger. Outside the US, visit findahelpline.com.
+        </p>
       </Section>
 
       <Section title="6. Shopping and affiliate links">

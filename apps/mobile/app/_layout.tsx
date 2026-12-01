@@ -115,6 +115,11 @@ function RootNavigator() {
       <Stack.Screen name="outfits/[id]" options={{ animation: "slide_from_right" }} />
       <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: "fade" }} />
       <Stack.Screen
+        name="perene"
+        options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+      />
+      <Stack.Screen name="perene-memory" options={{ animation: "slide_from_right" }} />
+      <Stack.Screen
         name="paywall"
         options={{ presentation: "modal", animation: "slide_from_bottom" }}
       />

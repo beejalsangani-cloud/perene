@@ -19,6 +19,9 @@ import { ProfileCard } from "~/components/ProfileCard";
 import { ClosetPreview } from "~/components/ClosetPreview";
 import { TodaysSuggestions } from "~/components/TodaysSuggestions";
 import { useDailyOutfits } from "~/hooks/useDailyOutfits";
+import { Ionicons } from "@expo/vector-icons";
+import { PereneAvatar } from "~/components/perene/PereneAvatar";
+import { QUICK_STARTS } from "~/lib/perene";
 
 function firstNameFrom(
   profile: StyleProfile | null | undefined,
@@ -87,21 +90,40 @@ export default function HomeScreen() {
           </Text>
         </View>
 
-        {/* Generate my outfit CTA */}
-        <Pressable
-          onPress={() => router.push("/outfits/new")}
-          className="flex-row items-center justify-between rounded-2xl bg-forest px-6 py-5 active:opacity-90"
-        >
-          <View className="flex-1 pr-3">
-            <Text className="font-display text-xl text-cream">
-              What are you dressing for?
-            </Text>
-            <Text className="mt-1 text-sm font-sans text-cream/65">
-              Describe an occasion, get a full outfit.
-            </Text>
+        {/* Perene, the stylist — chat on Home, with quick starts */}
+        <View className="rounded-3xl bg-forest px-5 pb-5 pt-5">
+          <View className="flex-row items-center gap-3">
+            <PereneAvatar size={44} />
+            <View className="flex-1">
+              <Text className="text-xs font-sans-semibold uppercase tracking-[2px] text-lime">
+                Perene
+              </Text>
+              <Text className="font-display text-xl leading-tight text-cream">
+                What are you dressing for?
+              </Text>
+            </View>
           </View>
-          <Text className="text-2xl text-lime">✦</Text>
-        </Pressable>
+          <Pressable
+            onPress={() => router.push("/perene")}
+            className="mt-4 flex-row items-center justify-between rounded-full border border-cream/15 bg-cream/10 py-2 pl-5 pr-2 active:opacity-80"
+          >
+            <Text className="text-sm font-sans text-cream/55">Tell Perene…</Text>
+            <View className="h-8 w-8 items-center justify-center rounded-full bg-lime">
+              <Ionicons name="arrow-up" size={16} color="#2A3D2E" />
+            </View>
+          </Pressable>
+          <View className="mt-3 flex-row flex-wrap gap-2">
+            {QUICK_STARTS.map((q) => (
+              <Pressable
+                key={q}
+                onPress={() => router.push({ pathname: "/perene", params: { prompt: q } })}
+                className="rounded-full border border-cream/25 px-3.5 py-1.5 active:bg-cream/10"
+              >
+                <Text className="text-xs font-sans-medium text-cream">{q}</Text>
+              </Pressable>
+            ))}
+          </View>
+        </View>
 
         {/* Weather / location setup */}
         {!profileLoading &&

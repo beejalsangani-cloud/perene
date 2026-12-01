@@ -2,6 +2,7 @@ import { Pressable, View } from "react-native";
 import { Tabs, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
+import { PereneAvatar } from "~/components/perene/PereneAvatar";
 
 // Five-tab shell with the lime "+" capture FAB floating above the bar — the
 // hero camera flow. Tapping it opens the camera modal (app/camera.tsx).
@@ -69,6 +70,17 @@ export default function TabsLayout() {
         }}
       />
     </Tabs>
+
+      {/* Perene — one tap from every tab, top right (like Instagram's Muse) */}
+      <Pressable
+        onPress={() => router.push("/perene")}
+        style={{ top: insets.top + 10 }}
+        className="absolute right-4 rounded-full shadow-md active:opacity-80"
+        hitSlop={8}
+        accessibilityLabel="Talk to Perene"
+      >
+        <PereneAvatar size={40} />
+      </Pressable>
 
       {/* Capture FAB — floats above the tab bar, opens the camera modal */}
       <Pressable

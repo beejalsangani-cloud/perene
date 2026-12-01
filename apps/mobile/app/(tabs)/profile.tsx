@@ -3,6 +3,7 @@ import { ActivityIndicator, Linking, Modal, Pressable, ScrollView, Text, View } 
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { PereneAvatar } from "~/components/perene/PereneAvatar";
 import { PALETTE_SWATCHES } from "@perene/shared";
 import { useAuth } from "~/context/AuthContext";
 import { useProfile } from "~/hooks/useProfile";
@@ -155,6 +156,24 @@ const HELP_LINKS = [
   { label: "Privacy Policy", icon: "shield-checkmark-outline", url: "https://myperene.com/privacy" },
   { label: "Terms of Service", icon: "document-text-outline", url: "https://myperene.com/terms" },
 ] as const;
+
+// ── Perene's memory ──────────────────────────────────────────────────────────
+function PereneMemoryLink() {
+  const router = useRouter();
+  return (
+    <Pressable
+      onPress={() => router.push("/perene-memory")}
+      className="flex-row items-center gap-3 rounded-2xl bg-forest px-4 py-4 active:opacity-90"
+    >
+      <PereneAvatar size={36} />
+      <View className="flex-1">
+        <Text className="text-sm font-sans-semibold text-cream">What Perene knows about you</Text>
+        <Text className="mt-0.5 text-xs font-sans text-cream/60">See, add to, or clear her memory</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={18} color="#C4E552" />
+    </Pressable>
+  );
+}
 
 function HelpSection() {
   return (
@@ -348,6 +367,7 @@ export default function ProfileScreen() {
 
         <MembershipSection />
 
+        <PereneMemoryLink />
         <HelpSection />
 
         {/* Sign out */}

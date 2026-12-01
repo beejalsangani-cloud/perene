@@ -10,7 +10,7 @@
 // commission the moment the relevant fields are populated.
 
 /**
- * @typedef {"rakuten"|"awin"|"shareasale"|"cj"|"direct"} AffiliateNetwork
+ * @typedef {"rakuten"|"awin"|"shareasale"|"cj"|"amazon"|"direct"} AffiliateNetwork
  */
 
 /**
@@ -48,6 +48,13 @@ const NETWORK_CONFIG = {
     // ShareASale affiliate user ID — used as "u" in r.cfm links. Sign up
     // at https://www.shareasale.com, then My Account → Account Information.
     affiliateId: "",
+  },
+  amazon: {
+    // Amazon Associates tracking tag, e.g. "perene-20" — the "tag" parameter
+    // on amazon.com links. Sign up at https://affiliate-program.amazon.com
+    // (add the Perene app and myperene.com as your sites). Must also show the
+    // disclosure "As an Amazon Associate, Perene earns from qualifying purchases."
+    associateTag: "",
   },
   cj: {
     // CJ Affiliate (Commission Junction) publisher ID — the first segment
@@ -215,6 +222,13 @@ export const RETAILERS = {
     buildSearchUrl: (q) => `https://www.sezane.com/en-en/search?q=${encodeURIComponent(q)}`,
   },
   */
+  Amazon: {
+    name:           "Amazon",
+    descriptor:     "everything store; everyday basics, accessories, belts, socks, shapewear, budget-friendly, $10–$100",
+    network:        "amazon", // Amazon Associates (tag appended to the URL)
+    merchantId:     "",
+    buildSearchUrl: (q) => `https://www.amazon.com/s?k=${encodeURIComponent(q)}&i=fashion`,
+  },
   Aritzia: {
     name:           "Aritzia",
     descriptor:     "elevated contemporary basics, $50–$400, polished/minimal",
@@ -262,6 +276,10 @@ export function findRetailer(name) {
 // ── Network wrappers ───────────────────────────────────────────────────────
 function wrapWithNetwork(retailer, bareUrl) {
   switch (retailer.network) {
+    case "amazon": {
+      const { associateTag } = NETWORK_CONFIG.amazon;
+      return associateTag ? `${bareUrl}&tag=${encodeURIComponent(associateTag)}` : bareUrl;
+    }
     case "rakuten": {
       const { affiliateId } = NETWORK_CONFIG.rakuten;
       if (!affiliateId || !retailer.merchantId) return bareUrl;

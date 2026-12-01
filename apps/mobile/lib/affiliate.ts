@@ -26,6 +26,8 @@ function kebab(q: string): string {
 // Retailer roster — names + bare search-URL builders, mirroring the web roster
 // (apps/web/lib/affiliate.js). Disabled retailers there (Mejuri, Sézane) are
 // omitted here too.
+export const AMAZON_ASSOCIATE_TAG = "";
+
 const RETAILERS: Record<string, SearchUrlBuilder> = {
   Nordstrom: (q) => `https://www.nordstrom.com/sr?keyword=${encodeURIComponent(q)}`,
   ASOS: (q) => `https://www.asos.com/us/search/?q=${encodeURIComponent(q)}`,
@@ -42,6 +44,10 @@ const RETAILERS: Record<string, SearchUrlBuilder> = {
   Reformation: (q) =>
     `https://www.thereformation.com/search?query=${encodeURIComponent(q)}`,
   Aritzia: (q) => `https://www.aritzia.com/us/en/search?q=${encodeURIComponent(q)}`,
+  // Amazon Associates: set AMAZON_ASSOCIATE_TAG (e.g. "perene-20") once approved.
+  Amazon: (q) =>
+    `https://www.amazon.com/s?k=${encodeURIComponent(q)}&i=fashion` +
+    (AMAZON_ASSOCIATE_TAG ? `&tag=${encodeURIComponent(AMAZON_ASSOCIATE_TAG)}` : ""),
 };
 
 function normalizeKey(s: string): string {

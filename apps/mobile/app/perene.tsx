@@ -13,6 +13,8 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
+import { Image } from "expo-image";
+import * as ImagePicker from "expo-image-picker";
 import { useAuth } from "~/context/AuthContext";
 import { useProfile } from "~/hooks/useProfile";
 import {
@@ -26,6 +28,8 @@ import { PereneAvatar } from "~/components/perene/PereneAvatar";
 import { OutfitCard, OUTFIT_CARD_WIDTH } from "~/components/perene/OutfitCard";
 import { tap } from "~/lib/haptics";
 import { QUICK_PROMPTS, QUICK_STARTS } from "~/lib/perene";
+import { compressForUpload } from "~/lib/wardrobe";
+import { setPendingCapture } from "~/lib/pendingCapture";
 
 // Perene, the stylist. A chat on forest green: short replies with a bold lead
 // line, outfit cards from the customer's own closet, quick follow-up chips.
@@ -85,9 +89,33 @@ function AssistantBubble({ m }: { m: PereneMessage }) {
 }
 
 function UserBubble({ m }: { m: PereneMessage }) {
+  const router = useRouter();
   return (
-    <View className={`ml-12 self-end rounded-3xl rounded-tr-md bg-lime px-4 py-3 ${m.pending ? "opacity-80" : ""}`}>
-      <Text className="text-[15px] leading-snug font-sans-medium text-forest">{m.content}</Text>
+    <View className="ml-12 items-end gap-1.5 self-end">
+      {m.imageUrl ? (
+        <Image
+          source={{ uri: m.imageUrl }}
+          style={{ width: 180, height: 220, borderRadius: 20 }}
+          contentFit="cover"
+          transition={150}
+        />
+      ) : null}
+      <View className={`rounded-3xl rounded-tr-md bg-lime px-4 py-3 ${m.pending ? "opacity-80" : ""}`}>
+        <Text className="text-[15px] leading-snug font-sans-medium text-forest">{m.content}</Text>
+      </View>
+      {m.localUri && !m.pending ? (
+        <Pressable
+          onPress={() => {
+            setPendingCapture({ mode: "create", uri: m.localUri! });
+            router.push("/confirm-item");
+          }}
+          hitSlop={6}
+          className="flex-row items-center gap-1 rounded-full border border-cream/25 px-3 py-1"
+        >
+          <Ionicons name="add" size={13} color="#F5F1E8" />
+          <Text className="text-xs font-sans-medium text-cream">Bought it? Add to closet</Text>
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -112,6 +140,8 @@ export default function PereneScreen() {
   const send = useSendToPerene();
   const clear = useClearConversation();
   const [draft, setDraft] = useState("");
+  const [attachment, setAttachment] = useState<{ uri: string; width?: number } | null>(null);
+  const [preparing, setPreparing] = useState(false);
   const scrollRef = useRef<ScrollView>(null);
   const sentPrompt = useRef(false);
 
@@ -120,21 +150,63 @@ export default function PereneScreen() {
   const chips = !send.isPending && lastAssistant ? lastAssistant.chips ?? [] : [];
   const name = firstName(user?.user_metadata, profile?.first_name, user?.email);
 
-  function submit(text: string) {
+  const busy = send.isPending || preparing;
+  const canSend = (!!draft.trim() || !!attachment) && !busy;
+
+  async function submit(text: string, withPhoto = true) {
     const t = text.trim();
-    if (!t || send.isPending) return;
+    const photo = withPhoto ? attachment : null;
+    if ((!t && !photo) || busy) return;
     tap();
+    let image = null;
+    if (photo) {
+      try {
+        setPreparing(true);
+        const c = await compressForUpload(photo.uri, photo.width);
+        image = { ...c, uri: photo.uri };
+      } catch {
+        Alert.alert("Perene", "Couldn't read that photo. Try another one.");
+        return;
+      } finally {
+        setPreparing(false);
+      }
+    }
     setDraft("");
-    send.mutate(t, {
-      onError: (e) => Alert.alert("Perene", e instanceof Error ? e.message : "Something went wrong."),
-    });
+    setAttachment(null);
+    send.mutate(
+      { text: t, image },
+      { onError: (e) => Alert.alert("Perene", e instanceof Error ? e.message : "Something went wrong.") }
+    );
+  }
+
+  async function takePhoto() {
+    const perm = await ImagePicker.requestCameraPermissionsAsync();
+    if (!perm.granted) {
+      Alert.alert("Camera access", "Allow camera access in Settings to snap a piece for Perene.");
+      return;
+    }
+    const r = await ImagePicker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.8 });
+    if (!r.canceled && r.assets[0]) setAttachment({ uri: r.assets[0].uri, width: r.assets[0].width });
+  }
+
+  async function pickPhoto() {
+    const r = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], quality: 1 });
+    if (!r.canceled && r.assets[0]) setAttachment({ uri: r.assets[0].uri, width: r.assets[0].width });
+  }
+
+  function addPhoto() {
+    Alert.alert("Show Perene a piece", "She'll tell you what it goes with in your closet.", [
+      { text: "Take photo", onPress: takePhoto },
+      { text: "Choose from library", onPress: pickPhoto },
+      { text: "Cancel", style: "cancel" },
+    ]);
   }
 
   // Quick start from Home: send once the conversation has loaded.
   useEffect(() => {
     if (params.prompt && !sentPrompt.current && convo.isSuccess) {
       sentPrompt.current = true;
-      submit(QUICK_PROMPTS[params.prompt] ?? params.prompt);
+      submit(QUICK_PROMPTS[params.prompt] ?? params.prompt, false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [params.prompt, convo.isSuccess]);
@@ -209,11 +281,11 @@ export default function PereneScreen() {
                 Hi {name}, what are you dressing for?
               </Text>
               <Text className="mt-2 text-center text-sm font-sans text-cream/60">
-                I&apos;ll style you from your own closet.
+                I&apos;ll style you from your own closet. Shopping? Tap + and show me a piece.
               </Text>
               <View className="mt-6 flex-row flex-wrap justify-center gap-2">
                 {QUICK_STARTS.map((q) => (
-                  <Chip key={q} label={q} onPress={() => submit(QUICK_PROMPTS[q])} />
+                  <Chip key={q} label={q} onPress={() => submit(QUICK_PROMPTS[q], false)} />
                 ))}
               </View>
             </View>
@@ -223,20 +295,22 @@ export default function PereneScreen() {
             )
           )}
 
-          {send.isPending ? (
+          {busy ? (
             <View
               style={{ backgroundColor: LEAF }}
               className="flex-row items-center gap-2 self-start rounded-3xl rounded-tl-md px-4 py-3"
             >
               <ActivityIndicator size="small" color="#C4E552" />
-              <Text className="text-sm font-sans text-cream/70">Perene is styling you…</Text>
+              <Text className="text-sm font-sans text-cream/70">
+                {preparing ? "Looking at your photo…" : "Perene is styling you…"}
+              </Text>
             </View>
           ) : null}
 
           {chips.length ? (
             <View className="flex-row flex-wrap gap-2">
               {chips.map((c) => (
-                <Chip key={c} label={c} onPress={() => submit(c)} />
+                <Chip key={c} label={c} onPress={() => submit(c, false)} />
               ))}
             </View>
           ) : null}
@@ -244,11 +318,41 @@ export default function PereneScreen() {
 
         {/* Input */}
         <View className="px-4 pb-2 pt-1">
-          <View className="flex-row items-end gap-2 rounded-[28px] border border-cream/15 bg-cream/10 py-1.5 pl-5 pr-1.5">
+          {attachment ? (
+            <View className="mb-2 flex-row items-center gap-3">
+              <View>
+                <Image
+                  source={{ uri: attachment.uri }}
+                  style={{ width: 56, height: 56, borderRadius: 14 }}
+                  contentFit="cover"
+                />
+                <Pressable
+                  onPress={() => setAttachment(null)}
+                  hitSlop={8}
+                  className="absolute -right-2 -top-2 h-6 w-6 items-center justify-center rounded-full bg-cream"
+                  accessibilityLabel="Remove photo"
+                >
+                  <Ionicons name="close" size={14} color="#2A3D2E" />
+                </Pressable>
+              </View>
+              <Text className="flex-1 text-xs font-sans text-cream/60">
+                Ask anything, or just send — Perene will show what it goes with.
+              </Text>
+            </View>
+          ) : null}
+          <View className="flex-row items-end gap-2 rounded-[28px] border border-cream/15 bg-cream/10 py-1.5 pl-1.5 pr-1.5">
+            <Pressable
+              onPress={addPhoto}
+              disabled={busy}
+              className="h-10 w-10 items-center justify-center rounded-full bg-cream/10"
+              accessibilityLabel="Add a photo"
+            >
+              <Ionicons name="add" size={22} color="#F5F1E8" />
+            </Pressable>
             <TextInput
               value={draft}
               onChangeText={setDraft}
-              placeholder="Tell Perene what you're dressing for"
+              placeholder={attachment ? "What goes with this?" : "Tell Perene what you're dressing for"}
               placeholderTextColor="rgba(245,241,232,0.45)"
               multiline
               maxLength={1000}
@@ -259,17 +363,11 @@ export default function PereneScreen() {
             />
             <Pressable
               onPress={() => submit(draft)}
-              disabled={!draft.trim() || send.isPending}
-              className={`h-10 w-10 items-center justify-center rounded-full ${
-                draft.trim() && !send.isPending ? "bg-lime" : "bg-cream/15"
-              }`}
+              disabled={!canSend}
+              className={`h-10 w-10 items-center justify-center rounded-full ${canSend ? "bg-lime" : "bg-cream/15"}`}
               accessibilityLabel="Send"
             >
-              <Ionicons
-                name="arrow-up"
-                size={20}
-                color={draft.trim() && !send.isPending ? "#2A3D2E" : "rgba(245,241,232,0.5)"}
-              />
+              <Ionicons name="arrow-up" size={20} color={canSend ? "#2A3D2E" : "rgba(245,241,232,0.5)"} />
             </Pressable>
           </View>
         </View>

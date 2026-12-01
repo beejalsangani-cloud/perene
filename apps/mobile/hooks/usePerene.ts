@@ -17,6 +17,18 @@ export interface PereneMessage {
   created_at: string;
   remembered?: string[];
   pending?: boolean;
+  image_path?: string | null;
+  image_note?: string | null;
+  /** Displayable photo: a signed URL, or the local file right after sending. */
+  imageUrl?: string | null;
+  /** Local file of a photo sent this session (lets "Add to closet" reuse it). */
+  localUri?: string | null;
+}
+
+export interface PereneImage {
+  base64: string;
+  mediaType: string;
+  uri: string;
 }
 
 export interface PereneOutfitPiece extends WardrobeItem {
@@ -24,8 +36,27 @@ export interface PereneOutfitPiece extends WardrobeItem {
 }
 
 export interface PereneOutfit {
-  outfit: Outfit & { generated_outfit: (Outfit["generated_outfit"] & { title?: string }) | null };
+  outfit: Outfit & {
+    generated_outfit:
+      | (Outfit["generated_outfit"] & {
+          title?: string;
+          featured_photo_path?: string;
+          featured_photo_note?: string;
+        })
+      | null;
+  };
   pieces: PereneOutfitPiece[];
+  /** The photographed piece this outfit was built around, if any. */
+  featuredUrl: string | null;
+}
+
+async function signPaths(paths: string[]): Promise<Map<string, string>> {
+  const unique = [...new Set(paths.filter(Boolean))];
+  if (!unique.length) return new Map();
+  const { data } = await supabase.storage.from("wardrobe").createSignedUrls(unique, 3600);
+  const out = new Map<string, string>();
+  for (const d of data ?? []) if (d.path && d.signedUrl) out.set(d.path, d.signedUrl);
+  return out;
 }
 
 export interface MemoryFact {
@@ -46,12 +77,14 @@ export function usePereneConversation() {
     queryFn: async (): Promise<PereneMessage[]> => {
       const { data, error } = await supabase
         .from("stylist_messages")
-        .select("id, role, content, outfit_ids, chips, created_at")
+        .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(60);
       if (error) throw error;
-      return ((data ?? []) as PereneMessage[]).reverse();
+      const rows = ((data ?? []) as PereneMessage[]).reverse();
+      const urls = await signPaths(rows.map((m) => m.image_path ?? ""));
+      return rows.map((m) => (m.image_path ? { ...m, imageUrl: urls.get(m.image_path) ?? null } : m));
     },
   });
 }
@@ -91,12 +124,17 @@ export function usePereneOutfits(ids: string[]) {
         byId = new Map(list.map((i) => [i.id, { ...i, signedUrl: urlByPath.get(i.image_url) ?? null }]));
       }
 
+      const featured = await signPaths(
+        rows.map((o) => o.generated_outfit?.featured_photo_path ?? "")
+      );
+
       // Keep the order Perene chose.
       return ids
         .map((id) => rows.find((r) => r.id === id))
         .filter((o): o is PereneOutfit["outfit"] => !!o)
         .map((o) => ({
           outfit: o,
+          featuredUrl: featured.get(o.generated_outfit?.featured_photo_path ?? "") ?? null,
           pieces: (o.generated_outfit?.selected_items ?? [])
             .map((s) => byId.get(s.item_id))
             .filter((p): p is PereneOutfitPiece => !!p),
@@ -112,40 +150,48 @@ function todayLabel() {
   return `${iso} (${weekday})`;
 }
 
+export interface SendInput {
+  text: string;
+  image?: PereneImage | null;
+}
+
 export function useSendToPerene() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (message: string) =>
+    mutationFn: ({ text, image }: SendInput) =>
       apiPost<{ userMessage: PereneMessage; assistantMessage: PereneMessage }>("/api/perene/chat", {
-        message,
+        message: text,
         today: todayLabel(),
+        image: image ? { base64: image.base64, mediaType: image.mediaType } : undefined,
       }),
-    onMutate: async (message: string) => {
+    onMutate: async ({ text, image }: SendInput) => {
       await queryClient.cancelQueries({ queryKey: CONVO_KEY });
       const prev = queryClient.getQueryData<PereneMessage[]>(CONVO_KEY);
       const optimistic: PereneMessage = {
         id: `pending-${Date.now()}`,
         role: "user",
-        content: message,
+        content: text || "What goes with this?",
         outfit_ids: [],
         chips: [],
         created_at: new Date().toISOString(),
         pending: true,
+        imageUrl: image?.uri ?? null,
+        localUri: image?.uri ?? null,
       };
       queryClient.setQueryData<PereneMessage[]>(CONVO_KEY, (cur) => [...(cur ?? []), optimistic]);
       return { prev, optimisticId: optimistic.id };
     },
-    onSuccess: ({ userMessage, assistantMessage }, _msg, ctx) => {
+    onSuccess: ({ userMessage, assistantMessage }, { image }, ctx) => {
       queryClient.setQueryData<PereneMessage[]>(CONVO_KEY, (cur) => [
         ...(cur ?? []).filter((m) => m.id !== ctx?.optimisticId),
-        userMessage,
+        image ? { ...userMessage, imageUrl: image.uri, localUri: image.uri } : userMessage,
         assistantMessage,
       ]);
       if (assistantMessage.remembered?.length) {
         queryClient.invalidateQueries({ queryKey: MEMORY_KEY });
       }
     },
-    onError: (_err, _msg, ctx) => {
+    onError: (_err, _vars, ctx) => {
       if (ctx?.prev) queryClient.setQueryData(CONVO_KEY, ctx.prev);
     },
   });

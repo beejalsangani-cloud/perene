@@ -1,11 +1,12 @@
 import { useState } from "react";
-import { Pressable, Text, View } from "react-native";
+import { Linking, Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSaveOutfit } from "~/hooks/useSaveOutfit";
 import { success, tap } from "~/lib/haptics";
 import type { PereneOutfit } from "~/hooks/usePerene";
+import { buildShopUrl } from "~/lib/affiliate";
 
 export const OUTFIT_CARD_WIDTH = 248;
 
@@ -15,11 +16,21 @@ export const OUTFIT_CARD_WIDTH = 248;
 export function OutfitCard({ data, index }: { data: PereneOutfit; index: number }) {
   const router = useRouter();
   const save = useSaveOutfit();
-  const { outfit, pieces } = data;
+  const { outfit, pieces, featuredUrl } = data;
   const [saved, setSaved] = useState(!!outfit.is_saved);
   const title = outfit.generated_outfit?.title || `Look ${index + 1}`;
   const vibe = outfit.generated_outfit?.overall_vibe;
-  const grid = pieces.slice(0, 4);
+  // A photographed piece ("saw this at the mall") leads the grid.
+  type Tile = { key: string; url: string | null; featured?: boolean };
+  const tiles: Tile[] = [
+    ...(featuredUrl ? [{ key: "featured", url: featuredUrl, featured: true }] : []),
+    ...pieces.map((p) => ({ key: p.id, url: p.signedUrl })),
+  ].slice(0, 4);
+  const gap = (outfit.missing_items ?? []).find((m) => m.retailers?.length);
+  const gapLinks = (gap?.retailers ?? [])
+    .map((r) => ({ name: r.name, url: buildShopUrl({ retailer: r.name, query: r.search_query }) }))
+    .filter((r): r is { name: string; url: string } => !!r.url)
+    .slice(0, 2);
 
   return (
     <Pressable
@@ -28,25 +39,30 @@ export function OutfitCard({ data, index }: { data: PereneOutfit; index: number 
       className="overflow-hidden rounded-3xl bg-cream active:opacity-90"
     >
       <View className="flex-row flex-wrap bg-white">
-        {grid.map((p) => (
-          <View key={p.id} style={{ width: "50%", aspectRatio: 1 }} className="p-1.5">
-            {p.signedUrl ? (
+        {tiles.map((t) => (
+          <View key={t.key} style={{ width: "50%", aspectRatio: 1 }} className="p-1.5">
+            {t.url ? (
               <Image
-                source={{ uri: p.signedUrl }}
-                style={{ width: "100%", height: "100%" }}
-                contentFit="contain"
+                source={{ uri: t.url }}
+                style={{ width: "100%", height: "100%", borderRadius: t.featured ? 12 : 0 }}
+                contentFit={t.featured ? "cover" : "contain"}
                 transition={150}
               />
             ) : (
               <View className="flex-1 rounded-xl bg-forest/5" />
             )}
+            {t.featured ? (
+              <View className="absolute left-3 top-3 rounded-full bg-lime px-2 py-0.5">
+                <Text className="text-[10px] font-sans-bold text-forest">This piece</Text>
+              </View>
+            ) : null}
           </View>
         ))}
       </View>
       <View className="px-4 pb-4 pt-3">
         <Text className="text-[10px] font-sans-semibold uppercase tracking-[2px] text-gold">
           Look {index + 1}
-          {pieces.length > 4 ? ` · ${pieces.length} pieces` : ""}
+          {pieces.length + (featuredUrl ? 1 : 0) > 4 ? ` · ${pieces.length + (featuredUrl ? 1 : 0)} pieces` : ""}
         </Text>
         <Text numberOfLines={1} className="mt-1 font-display text-lg text-forest">
           {title}
@@ -55,6 +71,30 @@ export function OutfitCard({ data, index }: { data: PereneOutfit; index: number 
           <Text numberOfLines={1} className="mt-0.5 text-xs font-sans text-forest/60">
             {vibe}
           </Text>
+        ) : null}
+        {gap && gapLinks.length ? (
+          <View className="mt-3 rounded-2xl bg-forest/5 px-3 py-2.5">
+            <Text className="text-[10px] font-sans-semibold uppercase tracking-[1.5px] text-forest/50">
+              Complete the look
+            </Text>
+            <Text numberOfLines={1} className="mt-0.5 text-xs font-sans-semibold text-forest">
+              {gap.item}
+              {gap.price_range ? <Text className="font-sans text-gold"> · {gap.price_range}</Text> : null}
+            </Text>
+            <View className="mt-1.5 flex-row flex-wrap gap-1.5">
+              {gapLinks.map((r) => (
+                <Pressable
+                  key={r.name}
+                  onPress={() => Linking.openURL(r.url)}
+                  hitSlop={4}
+                  className="flex-row items-center gap-1 rounded-full border border-forest/15 bg-white px-2.5 py-1"
+                >
+                  <Text className="text-[11px] font-sans-medium text-forest">{r.name}</Text>
+                  <Ionicons name="arrow-forward" size={10} color="#2A3D2E" />
+                </Pressable>
+              ))}
+            </View>
+          </View>
         ) : null}
         <View className="mt-3 flex-row gap-2">
           <Pressable

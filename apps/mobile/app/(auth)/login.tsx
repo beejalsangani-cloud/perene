@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { supabase } from "~/lib/supabase";
+import { BrandWordmark } from "~/components/BrandWordmark";
 
 // Mirrors apps/web/app/login/page.js. On success the AuthProvider's
 // onAuthStateChange fires, the root navigator sees a session, and redirects
@@ -67,9 +68,7 @@ export default function LoginScreen() {
           contentContainerClassName="flex-grow justify-center px-6 py-12"
           keyboardShouldPersistTaps="handled"
         >
-          <Text className="font-display-regular text-5xl text-forest">
-            Perene
-          </Text>
+          <BrandWordmark height={46} />
 
           <Text className="mt-10 text-xs font-sans-semibold uppercase tracking-[3px] text-gold">
             Sign in

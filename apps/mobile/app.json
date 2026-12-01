@@ -23,7 +23,7 @@
       "edgeToEdgeEnabled": true,
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#2A3D2E"
+        "backgroundColor": "#073B25"
       },
       "permissions": [],
       "blockedPermissions": [
@@ -45,7 +45,7 @@
         {
           "image": "./assets/splash.png",
           "imageWidth": 220,
-          "backgroundColor": "#2A3D2E",
+          "backgroundColor": "#073B25",
           "resizeMode": "contain"
         }
       ],

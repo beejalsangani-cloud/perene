@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { supabase } from "~/lib/supabase";
+import { BrandWordmark } from "~/components/BrandWordmark";
 
 // Basic email/password signup scaffold. The full onboarding flow (post-signup
 // profile creation, marketing opt-in, the style quiz) lands in a later phase;
@@ -66,9 +67,7 @@ export default function SignupScreen() {
           contentContainerClassName="flex-grow justify-center px-6 py-12"
           keyboardShouldPersistTaps="handled"
         >
-          <Text className="font-display-regular text-5xl text-forest">
-            Perene
-          </Text>
+          <BrandWordmark height={46} />
 
           <Text className="mt-10 text-xs font-sans-semibold uppercase tracking-[3px] text-gold">
             Create account

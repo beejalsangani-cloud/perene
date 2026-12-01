@@ -116,7 +116,7 @@ function RootNavigator() {
       <Stack.Screen name="onboarding" options={{ gestureEnabled: false, animation: "fade" }} />
       <Stack.Screen
         name="perene"
-        options={{ presentation: "fullScreenModal", animation: "slide_from_bottom" }}
+        options={{ animation: "slide_from_bottom", gestureDirection: "vertical" }}
       />
       <Stack.Screen name="perene-memory" options={{ animation: "slide_from_right" }} />
       <Stack.Screen

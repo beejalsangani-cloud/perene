@@ -67,6 +67,72 @@ async function fetchWeek(loc) {
   }
 }
 
+// ── Item descriptions (Claude vision, cached on the row) ──────────────────────
+// The closet's tags are coarse ("Bottom · Bold · All-season"), which made the
+// stylist guess ("rust skirt" for red trousers). Each item gets a short visual
+// description the first time Perene sees it; it's saved, so it's done once.
+const DESCRIBE_MODEL = "claude-haiku-4-5-20251001";
+const DESCRIBE_BATCH = 12;
+const DESCRIBE_MAX_PER_TURN = 48;
+
+async function describeBatch(client, items) {
+  const { data: signed } = await supabaseAdmin.storage
+    .from("wardrobe")
+    .createSignedUrls(items.map((i) => i.image_url), 600);
+  const urlByPath = new Map((signed ?? []).map((x) => [x.path, x.signedUrl]));
+  const withUrl = items.filter((i) => urlByPath.get(i.image_url));
+  if (!withUrl.length) return {};
+
+  const content = [];
+  withUrl.forEach((i, n) => {
+    content.push({ type: "text", text: `Item ${n + 1}:` });
+    content.push({ type: "image", source: { type: "url", url: urlByPath.get(i.image_url) } });
+  });
+  content.push({
+    type: "text",
+    text:
+      `Describe each clothing item above for a stylist, in 4–10 words: exact color, garment type, and the details that matter for styling ` +
+      `(sleeve length, fit/cut, length, fabric weight, neckline, heel type, pattern). ` +
+      `Examples: "red high-waisted wide-leg trousers", "green short puff-sleeve knit sweater", "white platform wedge espadrille sandals", "navy and white striped long-sleeve sweatshirt". ` +
+      `Return only a JSON array of ${withUrl.length} strings, in order.`,
+  });
+
+  const res = await client.messages.create({
+    model: DESCRIBE_MODEL,
+    max_tokens: 800,
+    messages: [{ role: "user", content }],
+  });
+  const arr = parseJson(res.content?.find((c) => c.type === "text")?.text?.replace(/^[^[]*/, "").replace(/[^\]]*$/, "") ?? "[]");
+  const out = {};
+  withUrl.forEach((i, n) => {
+    const d = typeof arr?.[n] === "string" ? arr[n].trim().slice(0, 120) : "";
+    if (d) out[i.id] = d;
+  });
+  return out;
+}
+
+async function describeMissing(client, closet) {
+  const missing = closet.filter((i) => !i.description && i.image_url).slice(0, DESCRIBE_MAX_PER_TURN);
+  if (!missing.length) return;
+  const batches = [];
+  for (let k = 0; k < missing.length; k += DESCRIBE_BATCH) batches.push(missing.slice(k, k + DESCRIBE_BATCH));
+  const results = await Promise.all(
+    batches.map((b) =>
+      describeBatch(client, b).catch((err) => {
+        console.error("[perene-agent] describe error:", err?.message ?? err);
+        return {};
+      })
+    )
+  );
+  const found = Object.assign({}, ...results);
+  await Promise.all(
+    Object.entries(found).map(([id, description]) =>
+      supabaseAdmin.from("wardrobe_items").update({ description }).eq("id", id)
+    )
+  );
+  for (const i of closet) if (found[i.id]) i.description = found[i.id];
+}
+
 // ── Prompt ────────────────────────────────────────────────────────────────────
 const PERSONA = `You are Perene, a personal stylist inside the Perene app. You style people using the clothes they already own.
 
@@ -94,6 +160,12 @@ MANNERS (absolute rules)
 STYLING
 - When the customer wants to get dressed (an occasion, a day, a vibe, a swap), return 1–3 outfits. Default to 3 distinct options for a new occasion; return 1 when they ask to tweak a specific outfit.
 - Use ONLY item_ids from the CLOSET list. Never invent pieces. A complete outfit usually has top + bottom (or a dress) + shoes, plus outerwear/accessories when useful. If the closet can't cover a role, build the best outfit you can and say what's missing in one short phrase in the reply.
+- Each CLOSET line describes the real piece. Refer to pieces exactly as described (never call trousers a skirt, never invent a fabric or color). Notes and reasoning may only mention pieces in that outfit.
+- Dress like a professional stylist would:
+  • Layering must make physical sense: only layer a piece OVER another if it is outerwear or an open layer (jacket, coat, blazer, cardigan, open shirt, vest). Never put a short-sleeve or pullover top over a long-sleeve top or sweatshirt. One pullover top per outfit.
+  • Match the season and the forecast: no open sandals, wedges or bare-leg pieces in cold or wet weather (below ~60°F); no heavy knits or boots in heat. Use the item's seasons and description.
+  • Colors and formality must work together, and the whole look must suit the occasion.
+  • Use each piece's role as its category: tops are tops, bottoms are bottoms, outerwear is outerwear.
 - Respect everything in MEMORY and the style profile. Dislikes are hard rules.
 - Use the forecast for the day they mean (today if unspecified). Mention weather only when it shapes the look.
 - For a tweak ("the second one but no heels"), start from that outfit in the conversation and change only what they asked.
@@ -146,7 +218,7 @@ function outfitSummary(o, itemsById) {
   const pieces = sel
     .map((s) => {
       const it = itemsById.get(s.item_id);
-      return it ? `${s.role}: ${it.color ?? ""} ${it.category ?? ""}`.trim() + ` [${s.item_id}]` : null;
+      return it ? `${s.role}: ${it.description || `${it.color ?? ""} ${it.category ?? ""}`.trim()} [${s.item_id}]` : null;
     })
     .filter(Boolean)
     .join("; ");
@@ -187,6 +259,11 @@ function parseJson(raw) {
   }
 }
 
+const ROLE_BY_CATEGORY = {
+  Top: "top", Bottom: "bottom", Dress: "dress", Outerwear: "outerwear",
+  Shoes: "shoes", Accessory: "accessory", Bag: "bag",
+};
+
 // ── History for the app ───────────────────────────────────────────────────────
 export async function getConversation(userId, limit = 60) {
   const { data, error } = await supabaseAdmin
@@ -224,7 +301,7 @@ export async function pereneTurn({ userId, message, today }) {
 
   const [profileRes, closetRes, memoryRes, historyRes, savedRes, wornRes] = await Promise.all([
     supabaseAdmin.from("user_profiles").select("*").eq("user_id", userId).maybeSingle(),
-    supabaseAdmin.from("wardrobe_items").select("id, category, color, season, notes").eq("user_id", userId),
+    supabaseAdmin.from("wardrobe_items").select("id, category, color, season, notes, description, image_url").eq("user_id", userId),
     supabaseAdmin.from("stylist_memory").select("fact").eq("user_id", userId)
       .order("created_at", { ascending: false }).limit(MAX_MEMORY),
     supabaseAdmin.from("stylist_messages").select("role, content, outfit_ids").eq("user_id", userId)
@@ -240,7 +317,11 @@ export async function pereneTurn({ userId, message, today }) {
   const itemsById = new Map(closet.map((i) => [i.id, i]));
   const memory = (memoryRes.data ?? []).map((m) => m.fact);
   const history = (historyRes.data ?? []).reverse();
-  const weather = await fetchWeek(profile?.default_location);
+  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
+  const [weather] = await Promise.all([
+    fetchWeek(profile?.default_location),
+    describeMissing(client, closet),
+  ]);
 
   // Outfits referenced in the conversation, so tweaks can build on them.
   const shownIds = [...new Set(history.flatMap((m) => m.outfit_ids ?? []))];
@@ -270,7 +351,7 @@ export async function pereneTurn({ userId, message, today }) {
     }`,
     `CLOSET (${closet.length} items):\n${
       closet.length
-        ? closet.map((i) => `- item_id=${i.id} | ${i.category ?? "?"} | ${i.color ?? "?"} | seasons=${(i.season ?? []).join("/") || "all"} | ${i.notes || "—"}`).join("\n")
+        ? closet.map((i) => `- item_id=${i.id} | ${i.category ?? "?"} | ${i.description || `${i.color ?? ""} ${i.category ?? "item"}`.trim()} | seasons=${(i.season ?? []).join("/") || "all"}${i.notes ? ` | owner's note: ${i.notes}` : ""}`).join("\n")
         : "(empty)"
     }`,
   ].join("\n\n");
@@ -295,7 +376,6 @@ export async function pereneTurn({ userId, message, today }) {
     else merged.push({ ...t });
   }
 
-  const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
   const ask = (extra) =>
     client.messages.create({
       model: MODEL,
@@ -356,7 +436,7 @@ export async function pereneTurn({ userId, message, today }) {
         .filter((s) => s && itemsById.has(s.item_id) && !seen.has(s.item_id) && seen.add(s.item_id))
         .map((s) => ({
           item_id: s.item_id,
-          role: cleanText(s.role, 20) || "piece",
+          role: ROLE_BY_CATEGORY[itemsById.get(s.item_id)?.category] || cleanText(s.role, 20) || "piece",
           styling_note: cleanText(s.styling_note, 200),
         }));
       if (!selected.length) return null;

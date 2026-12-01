@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { requireUser } from "@/lib/auth";
 import Anthropic from "@anthropic-ai/sdk";
+import { checkImageSafety } from "@/lib/image-safety";
 
 // ── Constants ────────────────────────────────────────────────────────────────
 const CATEGORIES = ["Top", "Bottom", "Dress", "Outerwear", "Shoes", "Accessory", "Bag", "Other"];
@@ -136,6 +137,17 @@ export async function POST(request) {
       message: `You've added ${throttle.count} items in the last 24 hours. Daily limit is ${DAILY_UPLOAD_LIMIT} — try again tomorrow.`,
       limit:   DAILY_UPLOAD_LIMIT,
     }, { status: 429 });
+  }
+
+  // 1b. Photo safety: nothing unsafe is stored, sent on, or shown. Returned as a
+  // 429 with `message` because every shipped app build treats that response as
+  // blocking (it disables Save and shows the message).
+  const safety = await checkImageSafety(imageBase64, mediaType);
+  if (!safety.allowed) {
+    return Response.json(
+      { error: "image-not-allowed", reason: safety.reason, message: safety.message },
+      { status: 429 }
+    );
   }
 
   const warnings = [];

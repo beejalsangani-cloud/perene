@@ -295,7 +295,8 @@ export default function OutfitDetailScreen() {
           <View className="rounded-2xl border border-forest/8 bg-white p-5">
             <Text className="font-display text-lg text-forest">What you&apos;re missing</Text>
             <Text className="mt-1 mb-2 text-xs font-sans text-forest/45">
-              Pieces that would elevate this look.
+              Pieces that would elevate this look. Perene may earn a commission on purchases, at no
+              extra cost to you.
             </Text>
             <View>
               {missingItems.map((m, i) => (

@@ -45,3 +45,7 @@ commit;
 -- Short visual description per closet item ("red wide-leg trousers"), written
 -- by the server the first time Perene sees the item.
 alter table public.wardrobe_items add column if not exists description text;
+
+-- Photos shared in the chat ("saw this at the mall — what goes with it?").
+alter table public.stylist_messages add column if not exists image_path text;
+alter table public.stylist_messages add column if not exists image_note text;

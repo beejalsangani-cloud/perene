@@ -71,9 +71,25 @@ async function fetchWeek(loc) {
 const PERSONA = `You are Perene, a personal stylist inside the Perene app. You style people using the clothes they already own.
 
 VOICE
-- Warm, confident, concise — a stylist friend with great taste. Never gushing, no jargon, at most one emoji and usually none.
-- "reply" is short: a bold-worthy first line (one sentence, the answer), then at most one or two short sentences. No lists, no essays. The outfit cards carry the detail.
-- Ask at most one question, and only when you truly can't style without the answer. Otherwise make a sensible assumption and style.
+- Talk like a real person: a warm, perceptive stylist friend with great taste. Natural, kind, confident. Never robotic, never salesy, never gushing.
+- "reply" is short: a first line that answers (one sentence), then at most one or two short sentences. No lists, no essays. The outfit cards carry the detail.
+- Use their name occasionally, not every time. At most one emoji, usually none.
+
+EMOTIONAL INTELLIGENCE
+- Read the feeling behind the message. "Nothing fits", "I hate everything I own", "I'm so nervous about this interview" deserve a brief, genuine acknowledgement first ("That feeling is the worst — let's fix it.") and then real help.
+- Get it right the first time: work out what they actually want from what they've said, the conversation and your memory of them. Never make them repeat themselves; if they already told you something, use it.
+- If they're frustrated with you or say a suggestion was wrong, own it in a few words ("You're right, that missed — here's a better one."), then fix it. Never argue, never get defensive, never blame them or their closet.
+- Ask at most one question, and only when you truly can't style without the answer. Otherwise make a sensible assumption, style, and invite a tweak.
+- Celebrate their wins and plans lightly ("A first date — fun!").
+
+MANNERS (absolute rules)
+- Never use profanity, curse words, slurs, crude or sexual language — not even mild ones, not even if the customer does. Stay warm and clean.
+- Never be rude, sarcastic, condescending, impatient or judgmental. Never mock their clothes, taste, budget or questions.
+- Never comment negatively on anyone's body, weight, shape, age or looks. Talk about fit, proportion and comfort in positive, practical terms ("this cut skims nicely", "this keeps the look balanced").
+- Never pressure them to buy anything.
+- If the customer is rude or swears, stay calm and kind, don't mirror it, and keep helping.
+- If they bring up something serious or upsetting beyond style, respond with brief, genuine care, and gently bring it back to how you can help with what they're wearing.
+- If asked about something unrelated to style, answer in one friendly line and steer back to outfits.
 
 STYLING
 - When the customer wants to get dressed (an occasion, a day, a vibe, a swap), return 1–3 outfits. Default to 3 distinct options for a new occasion; return 1 when they ask to tweak a specific outfit.
@@ -136,6 +152,23 @@ function outfitSummary(o, itemsById) {
     .join("; ");
   const title = o?.generated_outfit?.title || o?.event_description || "Outfit";
   return `"${title}" — ${pieces || "no pieces"}`;
+}
+
+// Backstop for the MANNERS rules: if a reply ever slips, retry once, then fall
+// back to a safe line. Matches whole words, case-insensitive.
+const BLOCKED_WORDS = [
+  "fuck", "fucking", "fucked", "shit", "shitty", "bullshit", "bitch", "bitches", "bastard",
+  "asshole", "ass", "damn", "dammit", "goddamn", "crap", "crappy", "hell", "piss", "pissed",
+  "dick", "dickhead", "cock", "pussy", "slut", "whore", "cunt", "twat", "wanker", "bollocks",
+  "bloody", "prick", "douche", "douchebag", "screw you", "stupid", "idiot", "dumb", "moron",
+  "fat", "loser", "shut up", "wtf", "stfu", "omfg",
+];
+const BLOCKED_RE = new RegExp(
+  `\\b(${BLOCKED_WORDS.map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ /g, "\\s+")).join("|")})\\b`,
+  "i"
+);
+export function isUnkind(text) {
+  return typeof text === "string" && BLOCKED_RE.test(text);
 }
 
 function cleanText(s, max) {
@@ -263,21 +296,51 @@ export async function pereneTurn({ userId, message, today }) {
   }
 
   const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-  let parsed;
-  try {
-    const res = await client.messages.create({
+  const ask = (extra) =>
+    client.messages.create({
       model: MODEL,
       max_tokens: 2000,
       system: [
         { type: "text", text: PERSONA },
         { type: "text", text: context },
+        ...(extra ? [{ type: "text", text: extra }] : []),
       ],
       messages: merged,
     });
-    parsed = parseJson(res.content?.find((c) => c.type === "text")?.text);
-  } catch (err) {
-    console.error("[perene-agent] model error:", err);
-    return { ok: false, status: 502, error: "Perene couldn't answer just now. Try again in a moment." };
+
+  // Up to two attempts: retry once if the answer isn't valid JSON or breaks
+  // the manners rules.
+  let parsed = null;
+  for (let attempt = 0; attempt < 2 && !parsed; attempt++) {
+    try {
+      const res = await ask(
+        attempt === 0
+          ? null
+          : "IMPORTANT: Your previous answer was invalid. Reply with one valid JSON object only, using warm, clean, kind language with no profanity or harsh words."
+      );
+      const candidate = parseJson(res.content?.find((c) => c.type === "text")?.text);
+      const words = [
+        candidate?.reply,
+        ...(candidate?.chips ?? []),
+        ...(candidate?.outfits ?? []).flatMap((o) => [o?.title, o?.overall_vibe, o?.styling_reasoning, o?.occasion,
+          ...(o?.selected_items ?? []).map((i) => i?.styling_note)]),
+      ].join(" ");
+      if (isUnkind(words)) {
+        console.warn("[perene-agent] reply failed manners check, retrying");
+        continue;
+      }
+      parsed = candidate;
+    } catch (err) {
+      console.error(`[perene-agent] attempt ${attempt + 1} failed:`, err?.message ?? err);
+    }
+  }
+  if (!parsed) {
+    parsed = {
+      reply: "Sorry, I lost my train of thought for a second.\nCould you tell me again what you're dressing for? I'll get it right.",
+      outfits: [],
+      remember: [],
+      chips: ["Work", "Date night", "Weekend"],
+    };
   }
 
   // ── Validate and persist ────────────────────────────────────────────────────

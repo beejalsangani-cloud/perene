@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
+  Linking,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -45,6 +46,42 @@ function firstName(meta?: Record<string, unknown>, stored?: string | null, email
   return p ? p.charAt(0).toUpperCase() + p.slice(1) : "there";
 }
 
+// Support card under a safety reply. Fixed resources, reviewed wording.
+function SupportCard({ kind }: { kind: "crisis" | "eating" }) {
+  const actions =
+    kind === "eating"
+      ? [
+          { label: "Call 1 (866) 662-1235", icon: "call" as const, url: "tel:18666621235" },
+          { label: "Call or text 988", icon: "chatbubble-ellipses" as const, url: "tel:988" },
+        ]
+      : [
+          { label: "Call 988", icon: "call" as const, url: "tel:988" },
+          { label: "Text 988", icon: "chatbubble-ellipses" as const, url: "sms:988" },
+          { label: "Outside the US", icon: "globe-outline" as const, url: "https://findahelpline.com" },
+        ];
+  return (
+    <View className="mr-10 gap-2 rounded-3xl bg-cream px-4 py-4">
+      <Text className="text-xs font-sans-semibold uppercase tracking-[1.5px] text-forest/60">
+        {kind === "eating" ? "Support is available" : "You're not alone — free, 24/7, confidential"}
+      </Text>
+      {actions.map((a) => (
+        <Pressable
+          key={a.label}
+          onPress={() => Linking.openURL(a.url)}
+          className="flex-row items-center gap-3 rounded-2xl bg-forest px-4 py-3 active:opacity-90"
+          accessibilityRole="button"
+        >
+          <Ionicons name={a.icon} size={18} color="#C4E552" />
+          <Text className="text-sm font-sans-semibold text-cream">{a.label}</Text>
+        </Pressable>
+      ))}
+      {kind === "crisis" ? (
+        <Text className="mt-1 text-xs font-sans text-forest/60">In immediate danger? Call 911.</Text>
+      ) : null}
+    </View>
+  );
+}
+
 function AssistantBubble({ m }: { m: PereneMessage }) {
   const outfits = usePereneOutfits(m.outfit_ids ?? []);
   const [lead, ...rest] = m.content.split("\n").filter((l) => l.trim());
@@ -63,6 +100,8 @@ function AssistantBubble({ m }: { m: PereneMessage }) {
           </Text>
         ))}
       </View>
+
+      {m.safety === "crisis" || m.safety === "eating" ? <SupportCard kind={m.safety} /> : null}
 
       {m.outfit_ids?.length ? (
         outfits.isLoading ? (
@@ -247,7 +286,7 @@ export default function PereneScreen() {
         <View className="items-center">
           <PereneAvatar size={44} />
           <View className="-mt-2 rounded-full bg-cream/15 px-3 py-0.5">
-            <Text className="text-xs font-sans-semibold text-cream">Perene</Text>
+            <Text className="text-xs font-sans-semibold text-cream">Perene · AI stylist</Text>
           </View>
         </View>
         <Pressable
@@ -282,6 +321,9 @@ export default function PereneScreen() {
               </Text>
               <Text className="mt-2 text-center text-sm font-sans text-cream/60">
                 I&apos;ll style you from your own closet. Shopping? Tap + and show me a piece.
+              </Text>
+              <Text className="mt-4 text-center text-[11px] font-sans text-cream/40">
+                Perene is an AI and can make mistakes. Not a substitute for professional advice.
               </Text>
               <View className="mt-6 flex-row flex-wrap justify-center gap-2">
                 {QUICK_STARTS.map((q) => (

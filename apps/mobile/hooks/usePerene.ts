@@ -19,6 +19,8 @@ export interface PereneMessage {
   pending?: boolean;
   image_path?: string | null;
   image_note?: string | null;
+  /** Set on safety turns: "crisis" | "eating" | "blocked_photo". */
+  safety?: string | null;
   /** Displayable photo: a signed URL, or the local file right after sending. */
   imageUrl?: string | null;
   /** Local file of a photo sent this session (lets "Add to closet" reuse it). */
@@ -77,7 +79,7 @@ export function usePereneConversation() {
     queryFn: async (): Promise<PereneMessage[]> => {
       const { data, error } = await supabase
         .from("stylist_messages")
-        .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note")
+        .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note, safety")
         .eq("user_id", user!.id)
         .order("created_at", { ascending: false })
         .limit(60);

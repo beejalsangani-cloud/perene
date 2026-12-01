@@ -75,7 +75,7 @@ export function OutfitCard({ data, index }: { data: PereneOutfit; index: number 
         {gap && gapLinks.length ? (
           <View className="mt-3 rounded-2xl bg-forest/5 px-3 py-2.5">
             <Text className="text-[10px] font-sans-semibold uppercase tracking-[1.5px] text-forest/50">
-              Complete the look
+              Complete the look · We may earn a commission
             </Text>
             <Text numberOfLines={1} className="mt-0.5 text-xs font-sans-semibold text-forest">
               {gap.item}

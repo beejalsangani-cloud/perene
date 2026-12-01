@@ -26,6 +26,7 @@ import { isPurchasesConfigured } from "~/lib/revenuecat";
 import { isProfileComplete } from "~/lib/styleQuiz";
 import { Platform } from "react-native";
 import { usePushRegistration } from "~/hooks/usePushRegistration";
+import { hasCurrentAiConsent } from "~/lib/aiConsent";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -62,7 +63,7 @@ function RootNavigator() {
   // feature, the customer must agree to their data going to our AI providers.
   // Stored on the account, so it's asked once. Profile stays reachable so
   // anyone can still manage or delete their account.
-  const aiConsented = !!session?.user?.user_metadata?.ai_consent_at;
+  const aiConsented = hasCurrentAiConsent(session?.user?.user_metadata);
   useEffect(() => {
     if (initializing || !session || aiConsented) return;
     const [first, second] = segments as string[];

@@ -4,6 +4,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { supabase } from "~/lib/supabase";
+import { AI_CONSENT_VERSION } from "~/lib/aiConsent";
 
 // Consent before any personal data reaches a third-party AI service
 // (App Store guideline 5.1.2(i)): says WHAT is sent, WHO receives it, and asks
@@ -12,16 +13,16 @@ import { supabase } from "~/lib/supabase";
 // account (auth user_metadata.ai_consent_at), so it follows the customer
 // across devices.
 
-export const AI_CONSENT_VERSION = "2026-12-01";
 
 const SHARED = [
   "Photos of clothing you add to your closet",
   "Your style quiz answers (style, colors, lifestyle, budget)",
   "Occasions you plan outfits for, and the outfits you save or wear",
+  "Messages and photos you share with Perene, and what she remembers about your style",
 ];
 
 const RECIPIENTS = [
-  { name: "Anthropic (Claude AI)", purpose: "describes your clothes and creates your outfits" },
+  { name: "Anthropic (Claude AI)", purpose: "describes your clothes, creates your outfits, and powers Perene's chat" },
   { name: "remove.bg", purpose: "removes the background from closet photos" },
 ];
 

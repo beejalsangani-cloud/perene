@@ -85,6 +85,10 @@ async function detectMetadata(base64, mediaType) {
               text: `Analyse this clothing item photo and return a JSON object with exactly these three fields:
 
 "category": pick the single best match from ${JSON.stringify(CATEGORIES)}
+  How to tell Top from Outerwear:
+  - "Outerwear" is ONLY a layer worn over other clothes: coats, trench coats, puffers, parkas, blazers, cardigans, classic jackets (denim/leather/bomber/utility) that open fully down the front and have a boxy or straight cut meant to go over a top.
+  - "Top" is anything worn as the main upper piece, even if it has a collar, buttons, or jacket-like fabric: blouses, shirts, sweaters, tees, tanks, bodysuits, and structured or fitted pieces such as denim tops, peplum tops, puff-sleeve tops, corset or cinched-waist tops, button-front tops that are fitted, shaped at the waist, or only partly button.
+  - When a denim, leather, or tweed piece could be either, look at the cut: fitted/shaped/puff-sleeved/peplum = Top; boxy/straight layering piece = Outerwear. If still unsure, choose Top.
 "color": pick the single best match from ${JSON.stringify(COLORS)} based on the dominant colour
 "seasons": an array of the most appropriate values from ${JSON.stringify(SEASONS)}
 

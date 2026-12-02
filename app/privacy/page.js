@@ -62,8 +62,8 @@ export default function PrivacyPage() {
           to whom, and asks for your permission. With your permission, we send only what each
           request needs: for example, a closet photo to describe it, or your style profile, closet
           descriptions, style memory, and your message to create outfits. Anthropic processes the
-          request and returns a result to us. We use remove.bg to remove backgrounds from closet
-          photos.
+          request and returns a result to us. Backgrounds are removed from closet photos on your
+          device.
         </p>
         <p>
           AI suggestions can be imperfect, so use your own judgment. Perene is an AI, not a person,
@@ -89,7 +89,6 @@ export default function PrivacyPage() {
             <><strong>Supabase:</strong> database, account sign-in, and photo storage.</>,
             <><strong>Vercel:</strong> website and server hosting, and usage analytics.</>,
             <><strong>Anthropic:</strong> AI analysis of photos, outfit generation, and Perene&rsquo;s conversations, with your permission.</>,
-            <><strong>remove.bg:</strong> removing backgrounds from closet photos.</>,
             <><strong>Open-Meteo:</strong> weather forecasts for the location you enter.</>,
             <><strong>Unsplash:</strong> style inspiration images (we send search terms, not your personal details).</>,
             <><strong>Mailchimp:</strong> email sign-ups and, if you opt in, marketing emails.</>,

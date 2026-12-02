@@ -9,7 +9,6 @@ const SEASONS    = ["Spring", "Summer", "Fall", "Winter", "All-season"];
 const COLORS     = ["Black", "White", "Cream", "Beige", "Brown", "Gray", "Navy", "Forest", "Pastels", "Bold", "Other"];
 
 const DAILY_UPLOAD_LIMIT = 20;
-const REMOVE_BG_ENDPOINT = "https://api.remove.bg/v1.0/removebg";
 
 // ── Throttle ─────────────────────────────────────────────────────────────────
 async function checkThrottle(userId) {
@@ -24,42 +23,6 @@ async function checkThrottle(userId) {
     return { allowed: true, count: null }; // fail-open on query errors
   }
   return { allowed: (count ?? 0) < DAILY_UPLOAD_LIMIT, count: count ?? 0 };
-}
-
-// ── Background removal (remove.bg) ───────────────────────────────────────────
-// Returns { ok, base64?, mediaType? } — never throws. Caller falls back to original.
-async function removeBackground(base64) {
-  const apiKey = process.env.REMOVE_BG_API_KEY;
-  if (!apiKey) return { ok: false, reason: "no-api-key" };
-
-  let res;
-  try {
-    res = await fetch(REMOVE_BG_ENDPOINT, {
-      method: "POST",
-      headers: {
-        "X-Api-Key":    apiKey,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        image_file_b64: base64,
-        size:           "auto",
-        format:         "png",
-      }),
-    });
-  } catch (err) {
-    console.error("[wardrobe/process] remove.bg fetch error:", err);
-    return { ok: false, reason: "network" };
-  }
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    console.error("[wardrobe/process] remove.bg http", res.status, text.slice(0, 300));
-    return { ok: false, reason: `http-${res.status}` };
-  }
-
-  const buffer = await res.arrayBuffer();
-  const out    = Buffer.from(buffer).toString("base64");
-  return { ok: true, base64: out, mediaType: "image/png" };
 }
 
 // ── Garment metadata detection (Claude vision) ───────────────────────────────
@@ -119,7 +82,7 @@ Return only the raw JSON object — no markdown, no explanation.`,
 }
 
 // ── Route handler ────────────────────────────────────────────────────────────
-// Pipeline: throttle → remove.bg (with fallback to original) → Claude vision → return.
+// Pipeline: throttle → photo safety → Claude vision tagging → return (background removal is on-device).
 // Never deletes the user's local photo on failure — every failure returns *something*
 // the client can save with.
 export async function POST(request) {
@@ -156,19 +119,12 @@ export async function POST(request) {
 
   const warnings = [];
 
-  // 2. Background removal — fall back to original on any failure
-  let processedBase64    = imageBase64;
-  let processedMediaType = mediaType;
-  let bgRemoved          = false;
-
-  const bg = await removeBackground(imageBase64);
-  if (bg.ok) {
-    processedBase64    = bg.base64;
-    processedMediaType = bg.mediaType;
-    bgRemoved          = true;
-  } else {
-    warnings.push("Background removal unavailable — your photo is saved as-is.");
-  }
+  // 2. Background removal now happens on the customer's phone (Apple Vision,
+  // in the app). remove.bg shut down its API on Dec 1, 2026, so photos are no
+  // longer sent anywhere for this step; the original is returned as-is.
+  const processedBase64    = imageBase64;
+  const processedMediaType = mediaType;
+  const bgRemoved          = false;
 
   // 3. AI metadata detection — uses bg-removed image when available (cleaner signal)
   const metadata = (await detectMetadata(processedBase64, processedMediaType)) ?? {

@@ -23,7 +23,6 @@ const SHARED = [
 
 const RECIPIENTS = [
   { name: "Anthropic (Claude AI)", purpose: "describes your clothes, creates your outfits, and powers Perene's chat" },
-  { name: "remove.bg", purpose: "removes the background from closet photos" },
 ];
 
 function Row({ icon, children }: { icon: keyof typeof Ionicons.glyphMap; children: React.ReactNode }) {
@@ -117,6 +116,9 @@ export default function AiConsentScreen() {
         </View>
 
         <View className="mt-7 gap-2.5 rounded-2xl bg-white px-4 py-4">
+          <Row icon="phone-portrait-outline">
+            Backgrounds are removed from closet photos right on your iPhone.
+          </Row>
           <Row icon="lock-closed-outline">
             We only send what&apos;s needed for each request. We never sell your data, and we don&apos;t
             share it for advertising.

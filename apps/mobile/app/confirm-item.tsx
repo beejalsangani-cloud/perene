@@ -22,6 +22,7 @@ import {
   type WardrobeItem,
 } from "~/lib/wardrobe";
 import { takePendingCapture } from "~/lib/pendingCapture";
+import { liftSubject } from "~/modules/subject-lift";
 
 type Phase = "processing" | "ready" | "saving";
 type AiFields = { category: boolean; color: boolean; season: boolean };
@@ -105,12 +106,23 @@ export default function ConfirmItemScreen() {
         return;
       }
 
-      // Prefer the background-removed PNG for both preview and upload.
-      setUploadImage(result.processedImage);
-      setBgRemoved(result.bgRemoved);
-      setPreviewUri(
-        `data:${result.processedImage.mediaType};base64,${result.processedImage.base64}`
-      );
+      // Background removal now happens on the phone (Apple Vision subject
+      // lifting), after the server's safety check and tagging have passed.
+      // Falls back to the server's image (the original photo) if the device
+      // can't lift a subject.
+      let finalImage = result.processedImage;
+      let removed = result.bgRemoved;
+      if (!removed) {
+        const lifted = await liftSubject(pending.uri);
+        if (cancelled) return;
+        if (lifted) {
+          finalImage = { base64: lifted.base64, mediaType: "image/png" };
+          removed = true;
+        }
+      }
+      setUploadImage(finalImage);
+      setBgRemoved(removed);
+      setPreviewUri(`data:${finalImage.mediaType};base64,${finalImage.base64}`);
 
       const seeded: AiFields = { category: false, color: false, season: false };
       if (result.metadata.category) {
@@ -126,7 +138,11 @@ export default function ConfirmItemScreen() {
         seeded.season = true;
       }
       setAiFields(seeded);
-      setWarnings(result.warnings);
+      // The server's "background removal unavailable" note is moot once the
+      // phone has done it.
+      setWarnings(
+        removed ? result.warnings.filter((w) => !/background removal/i.test(w)) : result.warnings
+      );
       setPhase("ready");
     })();
 

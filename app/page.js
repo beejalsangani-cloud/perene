@@ -81,7 +81,7 @@ function HowItWorks() {
   const steps = [
     {
       title: "Snap your closet",
-      body:  "Take a photo of each piece. Perene cleans up the background and tags it for you.",
+      body:  "Take a photo of each piece. Perene tags color, fit, and vibe for you.",
     },
     {
       title: "Take the style quiz",

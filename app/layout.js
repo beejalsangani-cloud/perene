@@ -22,10 +22,27 @@ const italiana = Italiana({
   display: "swap",
 });
 
+const SHARE_DESCRIPTION =
+  "Perene learns your style and your closet, then styles the perfect look for every day. Coming soon to iPhone.";
+
 export const metadata = {
+  metadataBase: new URL("https://myperene.com"),
   title: "Perene — Your Personal AI Stylist",
-  description:
-    "AI-powered personal styling for every event and occasion. Upload your wardrobe, enter your event, get the perfect outfit.",
+  description: SHARE_DESCRIPTION,
+  // Link previews (iMessage, WhatsApp, Instagram, LinkedIn). The image comes
+  // from app/opengraph-image.jpg and app/twitter-image.jpg.
+  openGraph: {
+    title: "Perene — Your Personal AI Stylist",
+    description: SHARE_DESCRIPTION,
+    url: "https://myperene.com",
+    siteName: "Perene",
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Perene — Your Personal AI Stylist",
+    description: SHARE_DESCRIPTION,
+  },
   applicationName: "Perene",
   // iOS PWA behaviour — emits apple-mobile-web-app-capable: yes,
   // apple-mobile-web-app-title: Perene, and the default status-bar style.

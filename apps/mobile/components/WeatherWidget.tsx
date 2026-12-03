@@ -2,6 +2,7 @@ import { ActivityIndicator, Text, View } from "react-native";
 import type { DefaultLocation } from "@perene/shared";
 import { useWeather } from "~/hooks/useWeather";
 import { WeatherIcon } from "./WeatherIcon";
+import { WeatherCredit } from "./WeatherCredit";
 
 // Compact weather strip for the dashboard. Renders the current temp + condition
 // for the user's saved location, with high/low and precipitation chance.
@@ -31,8 +32,11 @@ export function WeatherWidget({ location }: { location: DefaultLocation }) {
 
   const temp = data.temperature_current ?? data.temperature_high;
 
+  const showCredit = (data as { source?: string }).source === "apple";
+
   return (
-    <View className="flex-row items-center justify-between rounded-2xl border border-forest/10 bg-white px-5 py-4">
+    <View className="rounded-2xl border border-forest/10 bg-white px-5 py-4">
+    <View className="flex-row items-center justify-between">
       <View className="flex-row items-center gap-3">
         <View className="h-11 w-11 items-center justify-center rounded-xl bg-cream">
           <WeatherIcon code={data.weather_code} size={22} />
@@ -52,6 +56,8 @@ export function WeatherWidget({ location }: { location: DefaultLocation }) {
           {data.precipitation_chance}% rain
         </Text>
       </View>
+    </View>
+    {showCredit ? <WeatherCredit /> : null}
     </View>
   );
 }

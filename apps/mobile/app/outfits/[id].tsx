@@ -21,6 +21,7 @@ import type {
 import { useOutfit, type OutfitWithItem } from "~/hooks/useOutfit";
 import { SaveButton } from "~/components/SaveButton";
 import { WeatherIcon } from "~/components/WeatherIcon";
+import { WeatherCredit } from "~/components/WeatherCredit";
 import { buildShopUrl } from "~/lib/affiliate";
 
 // ── Confidence badge ─────────────────────────────────────────────────────────
@@ -52,6 +53,7 @@ function WeatherCard({ weather }: { weather: Weather }) {
           {weather.location} · H {weather.temperature_high}° / L {weather.temperature_low}°
           {weather.precipitation_chance > 0 ? ` · Rain ${weather.precipitation_chance}%` : ""}
         </Text>
+        {(weather as { source?: string }).source === "apple" ? <WeatherCredit light /> : null}
       </View>
     </View>
   );

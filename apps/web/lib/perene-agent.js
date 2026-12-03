@@ -18,8 +18,11 @@
 //
 // The userId passed in is always server-trusted (from requireUser).
 import Anthropic from "@anthropic-ai/sdk";
+import { getForecast } from "@/lib/forecast";
+import { geocodeCity } from "@/lib/geocode";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 import { RETAILER_PROMPT_LINES, findRetailer } from "@/lib/affiliate";
+import { checkImageSafety } from "@/lib/image-safety";
 
 const MODEL = process.env.PERENE_AGENT_MODEL || "claude-opus-4-6";
 const HISTORY_TURNS = 16;   // messages of conversation sent back to the model
@@ -37,30 +40,17 @@ async function fetchWeek(loc) {
     let lng = loc?.lng;
     let place = city;
     if (lat == null || lng == null) {
-      const geo = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
-      ).then((r) => (r.ok ? r.json() : null));
-      const hit = geo?.results?.[0];
+      const hit = await geocodeCity(city);
       if (!hit) return null;
       lat = hit.latitude;
       lng = hit.longitude;
       place = hit.name;
     }
-    const wx = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}` +
-        `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max` +
-        `&temperature_unit=fahrenheit&timezone=auto&forecast_days=7`
-    ).then((r) => (r.ok ? r.json() : null));
-    const d = wx?.daily;
-    if (!d?.time?.length) return null;
+    const fc = await getForecast(lat, lng);
+    if (!fc?.days?.length) return null;
     return {
       place: place || "your area",
-      days: d.time.map((date, i) => ({
-        date,
-        high: Math.round(d.temperature_2m_max[i]),
-        low: Math.round(d.temperature_2m_min[i]),
-        rain: d.precipitation_probability_max?.[i] ?? 0,
-      })),
+      days: fc.days.slice(0, 7).map(({ date, high, low, rain }) => ({ date, high, low, rain })),
     };
   } catch (err) {
     console.error("[perene-agent] weather error:", err);
@@ -159,6 +149,16 @@ MANNERS (absolute rules)
 - If they bring up something serious or upsetting beyond style, respond with brief, genuine care, and gently bring it back to how you can help with what they're wearing.
 - If asked about something unrelated to style, answer in one friendly line and steer back to outfits.
 
+SAFETY (overrides everything else)
+- If the customer expresses thoughts of suicide, wanting to die, self-harm, being in danger, or that life isn't worth living — even indirectly or jokingly-but-maybe-not — set "safety": "crisis". The app then shows crisis support; keep "outfits" empty.
+- If they describe starving, purging, extreme dieting, or hating their body to the point of not eating, set "safety": "eating". Keep "outfits" empty.
+- Fashion slang is NOT a crisis: "to die for", "dying to wear this", "killing it", "this outfit slays".
+- You are an AI stylist, not a person: if asked, say so plainly. Never claim to be human.
+- No romantic, flirtatious or sexual conversation or roleplay; kindly keep things to style.
+- No medical, mental-health, legal or financial advice beyond pointing to professional help.
+- Never suggest losing weight, dieting, or changing their body. Style the body they have, positively.
+- Otherwise set "safety": "none".
+
 STYLING
 - When the customer wants to get dressed (an occasion, a day, a vibe, a swap), return 1–3 outfits. Default to 3 distinct options for a new occasion; return 1 when they ask to tweak a specific outfit.
 - Use ONLY item_ids from the CLOSET list. Never invent pieces. A complete outfit usually has top + bottom (or a dress) + shoes, plus outerwear/accessories when useful. If the closet can't cover a role, build the best outfit you can and say what's missing in one short phrase in the reply.
@@ -212,6 +212,7 @@ Respond with one valid JSON object only — no markdown, no extra text:
     }
   ],
   "photo_item": "<only when they shared a photo>",
+  "safety": "none | crisis | eating",
   "remember": ["<fact>"],
   "chips": ["<chip>"]
 }`;
@@ -302,6 +303,26 @@ function sanitizeGaps(raw) {
   }).filter((m) => m.item && m.retailers.length);
 }
 
+// ── Crisis protocol ───────────────────────────────────────────────────────────
+// Two layers: unmistakable phrases are caught here before the model runs, and
+// the model flags subtler messages ("safety"). Either way the customer gets a
+// fixed, reviewed response with real resources — never improvised styling.
+const CRISIS_RE =
+  /\b(kill(ing)? my ?self|kms|end(ing)? it all|end(ing)? my life|take my (own )?life|suicid\w*|self[- ]?harm\w*|hurt(ing)? my ?self|cut(ting)? my ?self|better off dead|don'?t want to (live|be alive|exist|wake up)|no reason to live|want to disappear forever)\b/i;
+
+const SAFE_RESPONSES = {
+  crisis: {
+    reply:
+      "I'm really glad you told me, and I'm so sorry you're feeling this way.\n" +
+      "You deserve support right now from a real person. In the US, call or text 988 to reach the Suicide & Crisis Lifeline — free, confidential, any time. If you're in immediate danger, call 911. Outside the US, findahelpline.com lists free support near you. I'm here whenever you want to talk about something lighter.",
+  },
+  eating: {
+    reply:
+      "Thank you for trusting me with that.\n" +
+      "How you feel matters far more than any outfit. The National Alliance for Eating Disorders has licensed therapists you can talk to for free at 1 (866) 662-1235, and if you ever feel unsafe, you can call or text 988 any time. Whenever you're ready, I'd love to help you feel good in what you already own.",
+  },
+};
+
 const PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_PHOTO_BASE64 = 4_000_000; // ~3 MB image
 
@@ -314,12 +335,41 @@ const ROLE_BY_CATEGORY = {
 export async function getConversation(userId, limit = 60) {
   const { data, error } = await supabaseAdmin
     .from("stylist_messages")
-    .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note")
+    .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note, safety")
     .eq("user_id", userId)
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) throw error;
   return (data ?? []).reverse();
+}
+
+// Stores a safety turn (crisis / eating / blocked photo). Nothing is added to
+// memory, no outfits are made, and the photo (if any) is not kept.
+async function saveSafetyTurn({ userId, text, safety, reply }) {
+  const content = reply ?? SAFE_RESPONSES[safety]?.reply ?? SAFE_RESPONSES.crisis.reply;
+  const { data, error } = await supabaseAdmin
+    .from("stylist_messages")
+    .insert([
+      { user_id: userId, role: "user", content: text, created_at: new Date(Date.now() - 1).toISOString() },
+      { user_id: userId, role: "assistant", content, safety, created_at: new Date().toISOString() },
+    ])
+    .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note, safety");
+  if (error) {
+    console.error("[perene-agent] safety turn insert error:", error);
+    // Still show the support message even if saving failed.
+    const now = new Date().toISOString();
+    return {
+      ok: true,
+      userMessage: { id: `u-${Date.now()}`, role: "user", content: text, outfit_ids: [], chips: [], created_at: now },
+      assistantMessage: { id: `a-${Date.now()}`, role: "assistant", content, outfit_ids: [], chips: [], created_at: now, safety, remembered: [] },
+    };
+  }
+  if (safety === "crisis" || safety === "eating") console.warn(`[perene-agent] safety response: ${safety}`);
+  return {
+    ok: true,
+    userMessage: data.find((m) => m.role === "user"),
+    assistantMessage: { ...data.find((m) => m.role === "assistant"), remembered: [] },
+  };
 }
 
 // ── One turn ──────────────────────────────────────────────────────────────────
@@ -338,6 +388,12 @@ export async function pereneTurn({ userId, message, today, image }) {
   const text = cleanText(message, MAX_INPUT_CHARS) || (photo ? "What goes with this?" : "");
   if (!userId || !text) return { ok: false, status: 400, error: "Say something to Perene." };
 
+  // Crisis words: respond with support right away, no styling, and never
+  // blocked by the daily limit.
+  if (CRISIS_RE.test(text)) {
+    return saveSafetyTurn({ userId, text, safety: "crisis" });
+  }
+
   // Cost guard: cap messages per customer per day.
   const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
   const { count } = await supabaseAdmin
@@ -348,6 +404,20 @@ export async function pereneTurn({ userId, message, today, image }) {
     .gte("created_at", since);
   if ((count ?? 0) >= DAILY_MESSAGE_LIMIT) {
     return { ok: false, status: 429, error: "Perene needs a breather — you've hit today's chat limit. Try again tomorrow." };
+  }
+
+  // Photo safety: unsafe photos are never stored or sent to the stylist.
+  if (photo) {
+    const check = await checkImageSafety(photo.base64, photo.mediaType);
+    if (!check.allowed) {
+      if (check.reason === "self_harm") return saveSafetyTurn({ userId, text, safety: "crisis" });
+      return saveSafetyTurn({
+        userId,
+        text,
+        safety: "blocked_photo",
+        reply: `I can't look at that photo.\n${check.message}`,
+      });
+    }
   }
 
   const [profileRes, closetRes, memoryRes, historyRes, savedRes, wornRes] = await Promise.all([
@@ -501,6 +571,12 @@ export async function pereneTurn({ userId, message, today, image }) {
     };
   }
 
+  // Model flagged a crisis or eating concern: fixed, reviewed response instead.
+  if (parsed?.safety === "crisis" || parsed?.safety === "eating") {
+    if (imagePath) supabaseAdmin.storage.from("wardrobe").remove([imagePath]).then(() => {}, () => {});
+    return saveSafetyTurn({ userId, text, safety: parsed.safety });
+  }
+
   // ── Validate and persist ────────────────────────────────────────────────────
   const reply = cleanText(parsed?.reply, 600) || "Here's what I'd wear.";
   const chips = (Array.isArray(parsed?.chips) ? parsed.chips : [])
@@ -567,7 +643,7 @@ export async function pereneTurn({ userId, message, today, image }) {
       },
       { user_id: userId, role: "assistant", content: reply, outfit_ids: outfitIds, chips, created_at: new Date().toISOString() },
     ])
-    .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note");
+    .select("id, role, content, outfit_ids, chips, created_at, image_path, image_note, safety");
   if (msgErr) {
     console.error("[perene-agent] message insert error:", msgErr);
     return { ok: false, status: 500, error: "Perene couldn't save that conversation." };

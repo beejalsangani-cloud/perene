@@ -1,3 +1,4 @@
+import { after } from "next/server";
 // Generates a Claude-written description of the outfit visible in a Discover
 // inspiration photo, replacing the broken Unsplash alt_description (which
 // describes the photo subject, not the outfit) when pre-filling the occasion
@@ -17,6 +18,16 @@ import Anthropic from "@anthropic-ai/sdk";
 
 const FALLBACK_DESCRIPTION    = "everyday outfit inspiration";
 const UNSPLASH_HOST_ALLOWLIST = ["images.unsplash.com", "plus.unsplash.com"];
+
+function trackUnsplashDownload(photoId) {
+  const key = process.env.UNSPLASH_ACCESS_KEY;
+  if (!key || !/^[A-Za-z0-9_-]{1,64}$/.test(photoId) || photoId.startsWith("fallback-")) return;
+  after(() =>
+    fetch(`https://api.unsplash.com/photos/${photoId}/download`, {
+      headers: { Authorization: `Client-ID ${key}` },
+    }).catch((err) => console.error("[describe-look] unsplash download track:", err))
+  );
+}
 
 function sanitizeUnsplashUrl(url) {
   if (typeof url !== "string" || !url) return null;
@@ -88,6 +99,10 @@ export async function POST(request) {
   if (typeof photoId !== "string" || !photoId) {
     return Response.json({ error: "Missing photoId" }, { status: 400 });
   }
+  // Unsplash API guidelines: register a "download" when a photo is used.
+  // Fire-and-forget; never blocks or fails the request.
+  trackUnsplashDownload(photoId);
+
   const validUrl = sanitizeUnsplashUrl(imageUrl);
   if (!validUrl) {
     // Bad URL → fall back without consulting cache or Haiku.

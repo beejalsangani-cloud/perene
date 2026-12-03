@@ -82,7 +82,18 @@ export function InspirationSheet({
                 >
                   {photo?.credit}
                 </Text>{" "}
-                on Unsplash
+                on{" "}
+                <Text
+                  className="underline"
+                  onPress={() =>
+                    Linking.openURL(
+                      (photo as { unsplashUrl?: string } | null)?.unsplashUrl ??
+                        "https://unsplash.com/?utm_source=perene&utm_medium=referral"
+                    )
+                  }
+                >
+                  Unsplash
+                </Text>
               </Text>
               {photo?.alt ? (
                 <Text className="mt-1 text-sm font-sans-medium capitalize leading-snug text-forest">

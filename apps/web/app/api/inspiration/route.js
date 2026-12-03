@@ -2,6 +2,10 @@ import { NextResponse } from "next/server";
 
 const UNSPLASH_KEY = process.env.UNSPLASH_ACCESS_KEY;
 
+// Unsplash API guidelines: every link back to Unsplash carries these params.
+const UTM = "utm_source=perene&utm_medium=referral";
+const withUtm = (url) => `${url}${url.includes("?") ? "&" : "?"}${UTM}`;
+
 // Fallback topics if no style descriptors
 const DEFAULT_QUERIES = ["fashion editorial", "minimalist outfit", "street style fashion"];
 
@@ -24,7 +28,8 @@ export async function GET(request) {
         thumb:    p.urls.small,
         alt:      p.alt_description || p.description || query,
         credit:   p.user.name,
-        profileUrl: p.user.links.html,
+        profileUrl: withUtm(p.user.links.html),
+        unsplashUrl: withUtm("https://unsplash.com"),
         color:    p.color,
       }));
       return NextResponse.json({ photos, total: data.total });
@@ -38,7 +43,8 @@ export async function GET(request) {
       thumb: `https://source.unsplash.com/200x300/?${encodeURIComponent(query)}&sig=${page * 12 + i}`,
       alt:   query,
       credit: "Unsplash",
-      profileUrl: "https://unsplash.com",
+      profileUrl: withUtm("https://unsplash.com"),
+      unsplashUrl: withUtm("https://unsplash.com"),
       color: "#F5F1E8",
     }));
     return NextResponse.json({ photos, total: 999 });

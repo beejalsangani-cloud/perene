@@ -131,7 +131,11 @@ function PhotoModal({ photo, onClose }) {
               <a href={photo.profileUrl} target="_blank" rel="noopener noreferrer"
                 className="underline underline-offset-2 hover:text-[#2A3D2E]/60 transition-colors">
                 {photo.credit}
-              </a>{" "}on Unsplash
+              </a>{" "}on{" "}
+              <a href={photo.unsplashUrl ?? "https://unsplash.com/?utm_source=perene&utm_medium=referral"} target="_blank" rel="noopener noreferrer"
+                className="underline underline-offset-2 hover:text-[#2A3D2E]/60 transition-colors">
+                Unsplash
+              </a>
             </p>
             {photo.alt && (
               <p className="text-sm font-medium text-[#2A3D2E] leading-snug capitalize">{photo.alt}</p>

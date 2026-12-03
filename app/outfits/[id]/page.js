@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import DashboardNav from "@/app/components/DashboardNav";
+import WeatherCredit from "@/app/components/WeatherCredit";
 import WeatherIcon from "@/app/components/WeatherIcon";
 import { buildShopUrl, OUTBOUND_LINK_REL } from "@/lib/affiliate";
 import SaveButton from "@/app/components/SaveButton";
@@ -79,6 +80,7 @@ function ProminentWeatherCard({ weather }) {
           </p>
         </div>
       </div>
+      {weather.source === "apple" && <WeatherCredit className="mt-6 !text-[#F5F1E8]/50"/>}
     </div>
   );
 }

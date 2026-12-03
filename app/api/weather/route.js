@@ -1,4 +1,6 @@
 import { labelFromCode } from "@/lib/weather";
+import { getForecast, WEATHER_ATTRIBUTION } from "@/lib/forecast";
+import { geocodeCity, NOMINATIM_UA } from "@/lib/geocode";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -22,7 +24,7 @@ export async function GET(request) {
     try {
       const r = await fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-        { headers: { "User-Agent": "Perene/1.0 (perene.style)" } }
+        { headers: { "User-Agent": NOMINATIM_UA }, next: { revalidate: 60 * 60 * 24 * 30 } }
       );
       const d    = await r.json();
       const addr = d.address ?? {};
@@ -37,14 +39,8 @@ export async function GET(request) {
       displayCity = "Your location";
     }
   } else if (city) {
-    const geoRes = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
-    );
-    if (!geoRes.ok) return Response.json({ error: "Geocoding failed" }, { status: 502 });
-
-    const geoData = await geoRes.json();
-    const place   = geoData.results?.[0];
-    if (!place)   return Response.json({ error: "City not found" }, { status: 404 });
+    const place = await geocodeCity(city);
+    if (!place) return Response.json({ error: "City not found" }, { status: 404 });
 
     latitude    = place.latitude;
     longitude   = place.longitude;
@@ -54,37 +50,26 @@ export async function GET(request) {
   }
 
   // ── Fetch forecast ─────────────────────────────────────────────────────────
-  const currentPart = isToday ? "&current=temperature_2m,weathercode" : "";
-  const wxRes = await fetch(
-    `https://api.open-meteo.com/v1/forecast` +
-    `?latitude=${latitude}&longitude=${longitude}` +
-    `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode` +
-    `&temperature_unit=fahrenheit&timezone=auto` +
-    `&start_date=${date}&end_date=${date}` +
-    currentPart
-  );
+  const fc = await getForecast(latitude, longitude);
+  if (!fc) return Response.json({ error: "Weather fetch failed" }, { status: 502 });
 
-  if (!wxRes.ok) return Response.json({ error: "Weather fetch failed" }, { status: 502 });
-  const wxData = await wxRes.json();
+  const day = fc.days.find((x) => x.date === date) ?? (isToday ? fc.days[0] : null);
+  if (!day) return Response.json({ error: "No forecast data for this date" }, { status: 404 });
 
-  const d = wxData.daily;
-  if (d?.temperature_2m_max?.[0] == null) {
-    return Response.json({ error: "No forecast data for this date" }, { status: 404 });
-  }
-
-  const code = d.weathercode?.[0] ?? 0;
+  const code = day.code;
 
   return Response.json({
     city:                 displayCity,
     latitude,
     longitude,
     date,
-    temperature_current:  wxData.current?.temperature_2m != null
-      ? Math.round(wxData.current.temperature_2m) : null,
-    temperature_high:     Math.round(d.temperature_2m_max[0]),
-    temperature_low:      Math.round(d.temperature_2m_min[0]),
-    precipitation_chance: d.precipitation_probability_max?.[0] ?? 0,
+    temperature_current:  isToday ? fc.current?.temp ?? null : null,
+    temperature_high:     day.high,
+    temperature_low:      day.low,
+    precipitation_chance: day.rain,
     weather_code:         code,
     condition:            labelFromCode(code),
+    source:               fc.source,
+    attribution:          fc.source === "apple" ? WEATHER_ATTRIBUTION : null,
   });
 }

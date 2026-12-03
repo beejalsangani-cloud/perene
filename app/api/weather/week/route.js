@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { labelFromCode } from "@/lib/weather";
+import { getForecast, WEATHER_ATTRIBUTION } from "@/lib/forecast";
+import { geocodeCity, NOMINATIM_UA } from "@/lib/geocode";
 
 export async function GET(request) {
   const { searchParams } = new URL(request.url);
@@ -16,7 +18,7 @@ export async function GET(request) {
       // Reverse geocode to get city name
       const rev = await fetch(
         `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json`,
-        { headers: { "User-Agent": "Perene/1.0 (perene.style)" } }
+        { headers: { "User-Agent": NOMINATIM_UA }, next: { revalidate: 60 * 60 * 24 * 30 } }
       );
       const revData = await rev.json();
       resolvedCity =
@@ -26,12 +28,8 @@ export async function GET(request) {
         revData.address?.county ||
         "Your location";
     } else if (city) {
-      const geo = await fetch(
-        `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(city)}&count=1&language=en&format=json`
-      );
-      const geoData = await geo.json();
-      if (!geoData.results?.length) return NextResponse.json({ error: "City not found" }, { status: 404 });
-      const r = geoData.results[0];
+      const r = await geocodeCity(city);
+      if (!r) return NextResponse.json({ error: "City not found" }, { status: 404 });
       latitude     = r.latitude;
       longitude    = r.longitude;
       resolvedCity = r.name;
@@ -39,24 +37,24 @@ export async function GET(request) {
       return NextResponse.json({ error: "lat/lng or city required" }, { status: 400 });
     }
 
-    const forecastRes = await fetch(
-      `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}` +
-      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode` +
-      `&temperature_unit=fahrenheit&timezone=auto&forecast_days=7`
-    );
-    const forecast = await forecastRes.json();
-    const daily    = forecast.daily;
+    const fc = await getForecast(latitude, longitude);
+    if (!fc) return NextResponse.json({ error: "Failed to fetch forecast" }, { status: 502 });
 
-    const days = daily.time.map((date, i) => ({
-      date,
-      temperature_high:       Math.round(daily.temperature_2m_max[i]),
-      temperature_low:        Math.round(daily.temperature_2m_min[i]),
-      precipitation_chance:   daily.precipitation_probability_max[i] ?? 0,
-      weather_code:           daily.weathercode[i],
-      condition:              labelFromCode(daily.weathercode[i]),
+    const days = fc.days.slice(0, 7).map((d) => ({
+      date:                 d.date,
+      temperature_high:     d.high,
+      temperature_low:      d.low,
+      precipitation_chance: d.rain,
+      weather_code:         d.code,
+      condition:            labelFromCode(d.code),
     }));
 
-    return NextResponse.json({ city: resolvedCity, days });
+    return NextResponse.json({
+      city: resolvedCity,
+      days,
+      source: fc.source,
+      attribution: fc.source === "apple" ? WEATHER_ATTRIBUTION : null,
+    });
   } catch (err) {
     console.error("[weather/week]", err);
     return NextResponse.json({ error: "Failed to fetch forecast" }, { status: 500 });

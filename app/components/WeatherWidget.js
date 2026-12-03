@@ -7,6 +7,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import WeatherIcon from "./WeatherIcon";
+import WeatherCredit from "./WeatherCredit";
 
 function WeatherSkeleton() {
   return (
@@ -88,6 +89,7 @@ export default function WeatherWidget({ defaultLocation }) {
           Style today ✦
         </Link>
       </div>
+      {weather.source === "apple" && <WeatherCredit className="mt-2 text-right"/>}
     </div>
   );
 }

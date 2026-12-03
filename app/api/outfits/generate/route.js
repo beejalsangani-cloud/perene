@@ -2,6 +2,8 @@ import { supabaseAdmin } from "@/lib/supabase-admin";
 import { requireUser } from "@/lib/auth";
 import Anthropic from "@anthropic-ai/sdk";
 import { RETAILER_PROMPT_LINES, findRetailer } from "@/lib/affiliate";
+import { getForecast } from "@/lib/forecast";
+import { geocodeCity } from "@/lib/geocode";
 
 // ── Weather helpers ───────────────────────────────────────────────────────────
 
@@ -30,13 +32,7 @@ function labelFromCode(code) {
 async function fetchWeather(location, dateStr) {
   try {
     // ── 1. Geocode ────────────────────────────────────────────────────────────
-    const geoRes = await fetch(
-      `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(location)}&count=1&language=en&format=json`
-    );
-    if (!geoRes.ok) return null;
-
-    const geoData = await geoRes.json();
-    const place   = geoData.results?.[0];
+    const place = await geocodeCity(location);
     if (!place) return null;
 
     const { latitude, longitude, name, country_code } = place;
@@ -49,29 +45,21 @@ async function fetchWeather(location, dateStr) {
     if (diffDays < 0 || diffDays > 16) return null;
 
     // ── 3. Fetch forecast ─────────────────────────────────────────────────────
-    const wxRes = await fetch(
-      `https://api.open-meteo.com/v1/forecast` +
-      `?latitude=${latitude}&longitude=${longitude}` +
-      `&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,weathercode` +
-      `&temperature_unit=fahrenheit&timezone=auto` +
-      `&start_date=${dateStr}&end_date=${dateStr}`
-    );
-    if (!wxRes.ok) return null;
+    const fc  = await getForecast(latitude, longitude);
+    const day = fc?.days?.find((x) => x.date === dateStr);
+    if (!day) return null;
 
-    const wxData = await wxRes.json();
-    const d      = wxData.daily;
-    if (d?.temperature_2m_max?.[0] == null) return null;
-
-    const code = d.weathercode?.[0] ?? 0;
+    const code = day.code;
 
     return {
       location:             `${name}${country_code ? `, ${country_code}` : ""}`,
       date:                 dateStr,
-      temperature_high:     Math.round(d.temperature_2m_max[0]),
-      temperature_low:      Math.round(d.temperature_2m_min[0]),
-      precipitation_chance: d.precipitation_probability_max?.[0] ?? 0,
+      temperature_high:     day.high,
+      temperature_low:      day.low,
+      precipitation_chance: day.rain,
       weather_code:         code,
       condition:            labelFromCode(code),
+      source:               fc.source,
     };
   } catch (err) {
     console.error("[outfits/generate] weather fetch error:", err);

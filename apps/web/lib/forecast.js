@@ -41,6 +41,18 @@ function b64url(input) {
   return Buffer.from(input).toString("base64url");
 }
 
+// Pasting a .p8 into a dashboard often loses its line breaks (they become
+// spaces or a literal "\n"). Rebuild a clean PEM from the base64 body.
+function normalizePem(raw) {
+  const body = String(raw)
+    .replace(/\\n/g, "\n")
+    .replace(/-----BEGIN [A-Z ]+-----/g, "")
+    .replace(/-----END [A-Z ]+-----/g, "")
+    .replace(/[^A-Za-z0-9+/=]/g, "");
+  const lines = body.match(/.{1,64}/g) ?? [];
+  return `-----BEGIN PRIVATE KEY-----\n${lines.join("\n")}\n-----END PRIVATE KEY-----\n`;
+}
+
 function weatherKitToken() {
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && now < cachedUntil) return cachedToken;
@@ -48,14 +60,27 @@ function weatherKitToken() {
   const team = process.env.WEATHERKIT_TEAM_ID.trim();
   const service = process.env.WEATHERKIT_SERVICE_ID.trim();
   const keyId = process.env.WEATHERKIT_KEY_ID.trim();
-  // Vercel may store the key's line breaks as literal "\n".
-  const pem = process.env.WEATHERKIT_PRIVATE_KEY.replace(/\\n/g, "\n").trim();
+  const pem = normalizePem(process.env.WEATHERKIT_PRIVATE_KEY);
 
   const header = { alg: "ES256", kid: keyId, id: `${team}.${service}` };
   const payload = { iss: team, iat: now, exp: now + 3600, sub: service };
   const data = `${b64url(JSON.stringify(header))}.${b64url(JSON.stringify(payload))}`;
+  let key;
+  try {
+    key = crypto.createPrivateKey(pem);
+  } catch (err) {
+    // Safe diagnostics only: length and the standard PKCS#8 prefix, never the key.
+    const body = pem.replace(/-----[A-Z ]+-----|\s/g, "");
+    console.error("[forecast] WEATHERKIT_PRIVATE_KEY unreadable", {
+      rawLength: String(process.env.WEATHERKIT_PRIVATE_KEY).length,
+      base64Length: body.length,
+      startsLikeP8: body.startsWith("MIGT"),
+      hasBeginLine: /BEGIN PRIVATE KEY/.test(process.env.WEATHERKIT_PRIVATE_KEY),
+    });
+    throw err;
+  }
   const sig = crypto.sign("sha256", Buffer.from(data), {
-    key: crypto.createPrivateKey(pem),
+    key,
     dsaEncoding: "ieee-p1363",
   });
 

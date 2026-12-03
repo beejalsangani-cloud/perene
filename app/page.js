@@ -206,6 +206,67 @@ function HowItWorks() {
   );
 }
 
+// ── A peek inside (app screenshots) ─────────────────────────────────────────
+function AppPreview() {
+  const screens = [
+    { src: "/landing/closet.jpg", alt: "Perene app: your closet, every piece photographed and tagged", caption: "Your closet, organized" },
+    { src: "/landing/home.jpg",   alt: "Perene app: today's outfit suggestions with the weather",        caption: "Today's looks, ready" },
+    { src: "/landing/outfit.jpg", alt: "Perene app: a full outfit styled for dinner with friends",        caption: "A full look for any plan" },
+  ];
+
+  return (
+    <section id="app-preview" className="py-24 md:py-32 px-6 md:px-12 bg-[#EDE7D6] overflow-hidden">
+      <div className="max-w-6xl mx-auto">
+        <div className="text-center mb-14">
+          <p
+            className="text-[#C9A87C] text-sm font-medium tracking-widest uppercase mb-4"
+            style={{ fontFamily: "var(--font-inter)" }}
+          >
+            A Peek Inside
+          </p>
+          <h2
+            className="text-4xl md:text-5xl font-bold text-[#2A3D2E] leading-tight"
+            style={{ fontFamily: "var(--font-playfair)" }}
+          >
+            Your stylist,
+            <br />
+            <span className="italic text-[#C9A87C]">in your pocket.</span>
+          </h2>
+        </div>
+
+        <div className="flex flex-col md:flex-row items-center md:items-end justify-center gap-10 md:gap-8">
+          {screens.map((sc, i) => (
+            <figure
+              key={sc.src}
+              className={`flex flex-col items-center ${i === 1 ? "md:-translate-y-8" : ""}`}
+            >
+              <div className="w-[230px] md:w-[250px] rounded-[2.6rem] bg-[#141414] p-2.5 shadow-2xl">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={sc.src}
+                  alt={sc.alt}
+                  loading="lazy"
+                  className="w-full rounded-[2.1rem] block"
+                />
+              </div>
+              <figcaption
+                className="mt-5 text-[#2A3D2E] text-base font-semibold"
+                style={{ fontFamily: "var(--font-inter)" }}
+              >
+                {sc.caption}
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+
+        <div className="mt-16 flex justify-center text-left">
+          <GetTheApp />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 // ── What Perene does ─────────────────────────────────────────────────────────
 function WhatPereneDoes() {
   const tiles = [
@@ -383,6 +444,7 @@ export default function Home() {
         <Hero />
         <ClosetProblem />
         <HowItWorks />
+        <AppPreview />
         <WhatPereneDoes />
         <SignUpCTA />
       </main>

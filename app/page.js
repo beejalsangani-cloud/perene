@@ -2,6 +2,7 @@ import Navbar from "./components/Navbar";
 import Wordmark from "./components/Wordmark";
 import Link from "next/link";
 import GetTheApp from "./components/GetTheApp";
+import { INSTAGRAM_URL } from "@/lib/site";
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
 function Hero() {
@@ -33,7 +34,7 @@ function Hero() {
             style={{ fontFamily: "var(--font-inter)" }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#C4E552] inline-block" />
-            Coming soon to iPhone
+            Launching December 2026 · iPhone
           </div>
 
           <h1
@@ -366,6 +367,30 @@ function WhatPereneDoes() {
   );
 }
 
+// ── Founder note ────────────────────────────────────────────────────────────
+function FounderNote() {
+  return (
+    <section className="py-20 md:py-24 px-6 md:px-12 bg-[#F5F1E8]">
+      <figure className="max-w-2xl mx-auto text-center">
+        <span className="text-[#C9A87C] text-lg">✦</span>
+        <blockquote
+          className="mt-6 text-2xl md:text-3xl italic text-[#2A3D2E] leading-snug"
+          style={{ fontFamily: "var(--font-playfair)" }}
+        >
+          &ldquo;I built Perene because I kept standing in front of a full closet
+          with nothing to wear. I wanted a stylist who already knew what I owned.&rdquo;
+        </blockquote>
+        <figcaption
+          className="mt-6 text-sm text-[#2A3D2E]/60"
+          style={{ fontFamily: "var(--font-inter)" }}
+        >
+          <span className="font-semibold text-[#2A3D2E]">Beejal Sangani</span>, founder of Perene
+        </figcaption>
+      </figure>
+    </section>
+  );
+}
+
 // ── Sign-up CTA ───────────────────────────────────────────────────────────────
 function SignUpCTA() {
   return (
@@ -429,6 +454,7 @@ function Footer() {
           <Link href="/privacy" className="hover:text-[#F5F1E8]">Privacy</Link>
           <Link href="/terms" className="hover:text-[#F5F1E8]">Terms</Link>
           <Link href="/support" className="hover:text-[#F5F1E8]">Support</Link>
+          <a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer" className="hover:text-[#F5F1E8]">Instagram</a>
         </div>
       </div>
     </footer>
@@ -446,6 +472,7 @@ export default function Home() {
         <HowItWorks />
         <AppPreview />
         <WhatPereneDoes />
+        <FounderNote />
         <SignUpCTA />
       </main>
       <Footer />

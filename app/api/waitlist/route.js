@@ -1,4 +1,6 @@
 import mailchimp from "@mailchimp/mailchimp_marketing";
+import { after } from "next/server";
+import { sendWelcomeEmail } from "@/lib/welcome-email";
 
 // Extract server prefix from the end of the API key (e.g. "…-us2" → "us2")
 const apiKey = process.env.MAILCHIMP_API_KEY;
@@ -16,10 +18,14 @@ export async function POST(request) {
   const listId = process.env.MAILCHIMP_AUDIENCE_ID;
 
   try {
+    const address = email.toLowerCase().trim();
     await mailchimp.lists.addListMember(listId, {
-      email_address: email.toLowerCase().trim(),
+      email_address: address,
       status: "subscribed",
     });
+
+    // New sign-ups only (not "already on the list"): welcome email from info@.
+    after(() => sendWelcomeEmail(address));
 
     return Response.json({ message: "You're on the list!" }, { status: 201 });
   } catch (err) {

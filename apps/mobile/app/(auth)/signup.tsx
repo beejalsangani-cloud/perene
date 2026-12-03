@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -12,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { supabase } from "~/lib/supabase";
 import { BrandWordmark } from "~/components/BrandWordmark";
+import { suggestEmail } from "~/lib/emailTypos";
 
 // Basic email/password signup scaffold. The full onboarding flow (post-signup
 // profile creation, marketing opt-in, the style quiz) lands in a later phase;
@@ -23,12 +25,49 @@ export default function SignupScreen() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
+  const [emailTouched, setEmailTouched] = useState(false);
+  const suggestion = emailTouched ? suggestEmail(email) : null;
 
-  async function handleSubmit() {
+  // Email confirmation is off, so a mistyped address would lock the customer
+  // out of password resets. Catch typos ("gmial.com") and have them confirm
+  // the address before the account is created.
+  function confirmThenSubmit() {
+    setError("");
+    const typed = email.trim();
+    if (!typed || !password) {
+      setError("Enter your email and a password.");
+      return;
+    }
+    const fix = suggestEmail(typed);
+    if (fix) {
+      Alert.alert("Did you mean…", fix, [
+        { text: "Edit", style: "cancel" },
+        { text: `Keep ${typed.split("@")[1]}`, onPress: () => createAccount(typed) },
+        {
+          text: "Yes, use this",
+          onPress: () => {
+            setEmail(fix);
+            createAccount(fix);
+          },
+        },
+      ]);
+      return;
+    }
+    Alert.alert(
+      "Is your email right?",
+      `${typed}\n\nWe'll use it if you ever need to reset your password.`,
+      [
+        { text: "Edit", style: "cancel" },
+        { text: "Yes, create account", onPress: () => createAccount(typed) },
+      ]
+    );
+  }
+
+  async function createAccount(address: string) {
     setError("");
     setLoading(true);
     const { data, error: authError } = await supabase.auth.signUp({
-      email: email.trim(),
+      email: address,
       password,
       options: { data: { first_name: firstName.trim() } },
     });
@@ -96,6 +135,7 @@ export default function SignupScreen() {
               <TextInput
                 value={email}
                 onChangeText={setEmail}
+                onBlur={() => setEmailTouched(true)}
                 autoCapitalize="none"
                 keyboardType="email-address"
                 autoComplete="email"
@@ -103,6 +143,14 @@ export default function SignupScreen() {
                 placeholderTextColor="rgba(42,61,46,0.3)"
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
+              {suggestion ? (
+                <Pressable onPress={() => setEmail(suggestion)} hitSlop={6} className="mt-2">
+                  <Text className="text-xs font-sans text-forest/70">
+                    Did you mean{" "}
+                    <Text className="font-sans-semibold text-forest underline">{suggestion}</Text>?
+                  </Text>
+                </Pressable>
+              ) : null}
             </View>
             <View>
               <Text className="mb-1.5 text-xs font-sans-semibold uppercase tracking-wider text-forest/70">
@@ -129,7 +177,7 @@ export default function SignupScreen() {
             ) : null}
 
             <Pressable
-              onPress={handleSubmit}
+              onPress={confirmThenSubmit}
               disabled={loading}
               className="mt-2 items-center rounded-xl bg-lime py-4 active:opacity-80 disabled:opacity-60"
             >

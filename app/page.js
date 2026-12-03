@@ -384,7 +384,7 @@ function FounderNote() {
           className="mt-6 text-sm text-[#2A3D2E]/60"
           style={{ fontFamily: "var(--font-inter)" }}
         >
-          <span className="font-semibold text-[#2A3D2E]">Beejal Sangani</span>, founder of Perene
+          <span className="font-semibold text-[#2A3D2E]">Beejal Sangani-Ghia</span>, founder of Perene
         </figcaption>
       </figure>
     </section>

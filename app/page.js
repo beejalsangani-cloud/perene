@@ -76,6 +76,70 @@ function Hero() {
   );
 }
 
+// ── The closet problem ──────────────────────────────────────────────────────
+function ClosetProblem() {
+  const stats = [
+    { figure: "8 in 10", label: "wear the same few pieces on repeat", note: 1 },
+    { figure: "Half",    label: "of what we own goes unworn",          note: 2 },
+    { figure: "17 min",  label: "a day deciding what to wear",         note: 3 },
+  ];
+
+  return (
+    <section id="the-problem" className="py-24 md:py-32 px-6 md:px-12 bg-[#F5F1E8]">
+      <div className="max-w-5xl mx-auto text-center">
+        <p
+          className="text-[#C9A87C] text-sm font-medium tracking-widest uppercase mb-4"
+          style={{ fontFamily: "var(--font-inter)" }}
+        >
+          The Closet Problem
+        </p>
+        <h2
+          className="text-4xl md:text-5xl font-bold text-[#2A3D2E] leading-tight mb-16"
+          style={{ fontFamily: "var(--font-playfair)" }}
+        >
+          A full closet.
+          <br />
+          <span className="italic text-[#C9A87C]">Nothing to wear.</span>
+        </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-6 mb-14">
+          {stats.map((s) => (
+            <div key={s.figure}>
+              <p
+                className="text-6xl md:text-7xl font-bold text-[#2A3D2E] leading-none mb-3"
+                style={{ fontFamily: "var(--font-playfair)" }}
+              >
+                {s.figure}
+                <sup className="text-base align-super text-[#C9A87C] ml-0.5" style={{ fontFamily: "var(--font-inter)" }}>
+                  {s.note}
+                </sup>
+              </p>
+              <p className="text-[#2A3D2E]/65 text-lg" style={{ fontFamily: "var(--font-inter)" }}>
+                {s.label}
+              </p>
+            </div>
+          ))}
+        </div>
+
+        <p
+          className="text-2xl md:text-3xl italic text-[#2A3D2E] max-w-2xl mx-auto leading-snug"
+          style={{ fontFamily: "var(--font-playfair)" }}
+        >
+          You don&apos;t need more clothes. You need to see what you already have.
+        </p>
+
+        <p
+          className="mt-12 text-xs text-[#2A3D2E]/40 max-w-3xl mx-auto leading-relaxed"
+          style={{ fontFamily: "var(--font-inter)" }}
+        >
+          Sources: 1. Survey of 2,000 UK adults, 2022. 2. Movinga study of 18,000 households
+          in 20 countries, 2018. 3. Marks &amp; Spencer survey of 2,000 UK adults, 2016.
+        </p>
+      </div>
+    </section>
+  );
+}
+
 // ── How it works ────────────────────────────────────────────────────────────
 function HowItWorks() {
   const steps = [
@@ -317,6 +381,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <ClosetProblem />
         <HowItWorks />
         <WhatPereneDoes />
         <SignUpCTA />

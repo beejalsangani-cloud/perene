@@ -18,7 +18,11 @@ export async function GET(request) {
     if (UNSPLASH_KEY) {
       const res = await fetch(
         `https://api.unsplash.com/search/photos?query=${encodeURIComponent(query)}&per_page=12&page=${page}&orientation=portrait`,
-        { headers: { Authorization: `Client-ID ${UNSPLASH_KEY}` } }
+        {
+          headers: { Authorization: `Client-ID ${UNSPLASH_KEY}` },
+          // Same search → same results for 6h; saves the hourly request quota.
+          next: { revalidate: 60 * 60 * 6 },
+        }
       );
       if (!res.ok) throw new Error(`Unsplash ${res.status}`);
       const data  = await res.json();

@@ -12,12 +12,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Link } from "expo-router";
 import { supabase } from "~/lib/supabase";
+import { apiPost } from "~/lib/api";
+import { Ionicons } from "@expo/vector-icons";
 import { BrandWordmark } from "~/components/BrandWordmark";
 import { suggestEmail } from "~/lib/emailTypos";
 
-// Basic email/password signup scaffold. The full onboarding flow (post-signup
-// profile creation, marketing opt-in, the style quiz) lands in a later phase;
-// this proves the auth round-trip works end to end.
+// Email/password signup with an optional marketing opt-in (→ Mailchimp, tag App).
 export default function SignupScreen() {
   const [firstName, setFirstName] = useState("");
   const [email, setEmail] = useState("");
@@ -26,6 +26,8 @@ export default function SignupScreen() {
   const [loading, setLoading] = useState(false);
   const [done, setDone] = useState(false);
   const [emailTouched, setEmailTouched] = useState(false);
+  // Marketing opt-in: unticked by default (consent must be a choice).
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const suggestion = emailTouched ? suggestEmail(email) : null;
 
   // Email confirmation is off, so a mistyped address would lock the customer
@@ -75,6 +77,13 @@ export default function SignupScreen() {
     if (authError) {
       setError(authError.message);
       return;
+    }
+    // Ticked "styling tips and updates" → add to the Mailchimp list (tag App).
+    // Best-effort: never blocks or fails account creation.
+    if (marketingOptIn && data.session) {
+      apiPost("/api/marketing/subscribe", {}).catch((err) =>
+        console.error("[signup] marketing opt-in failed:", err)
+      );
     }
     // When email confirmation is on, there's no session yet — tell the user to
     // check their inbox. When it's off, the AuthProvider redirects automatically.
@@ -166,6 +175,26 @@ export default function SignupScreen() {
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
             </View>
+
+            <Pressable
+              onPress={() => setMarketingOptIn((v) => !v)}
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: marketingOptIn }}
+              className="flex-row items-center gap-3 py-1"
+              hitSlop={6}
+            >
+              <View
+                className={`h-5 w-5 items-center justify-center rounded-md border-2 ${
+                  marketingOptIn ? "border-forest bg-forest" : "border-forest/30 bg-white"
+                }`}
+              >
+                {marketingOptIn ? <Ionicons name="checkmark" size={13} color="#F5F1E8" /> : null}
+              </View>
+              <Text className="flex-1 text-sm font-sans text-forest/75">
+                Send me styling tips and updates from Perene{" "}
+                <Text className="text-forest/40">(optional)</Text>
+              </Text>
+            </Pressable>
 
             {error ? (
               <View className="flex-row items-center gap-2 rounded-xl border border-forest/15 bg-white px-4 py-3">

@@ -34,7 +34,7 @@ function Hero() {
             style={{ fontFamily: "var(--font-inter)" }}
           >
             <span className="w-1.5 h-1.5 rounded-full bg-[#C4E552] inline-block" />
-            Launching December 2026 · iPhone
+            Coming soon to iPhone
           </div>
 
           <h1

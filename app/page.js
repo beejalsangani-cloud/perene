@@ -76,6 +76,72 @@ function Hero() {
   );
 }
 
+// ── How it works ────────────────────────────────────────────────────────────
+function HowItWorks() {
+  const steps = [
+    {
+      title: "Snap your closet",
+      body:  "Take a photo of each piece. Perene cleans up the background and tags it for you.",
+    },
+    {
+      title: "Take the style quiz",
+      body:  "A few quick questions about your style, your body, and where life takes you.",
+    },
+    {
+      title: "Get dressed",
+      body:  "Daily outfits from clothes you already own, styled for your weather and your plans.",
+    },
+  ];
+
+  return (
+    <section id="how-it-works" className="py-24 md:py-32 px-6 md:px-12 bg-[#2A3D2E]">
+      <div className="max-w-5xl mx-auto">
+        <div className="text-center mb-16">
+          <p
+            className="text-[#C9A87C] text-sm font-medium tracking-widest uppercase mb-4"
+            style={{ fontFamily: "var(--font-inter)" }}
+          >
+            How It Works
+          </p>
+          <h2
+            className="text-4xl md:text-5xl font-bold text-[#F5F1E8] leading-tight"
+            style={{ fontFamily: "var(--font-playfair)" }}
+          >
+            Three steps to
+            <br />
+            <span className="italic text-[#C4E552]">getting dressed.</span>
+          </h2>
+        </div>
+
+        <ol className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+          {steps.map((step, i) => (
+            <li key={step.title} className="text-center md:text-left">
+              <span
+                className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-[#C4E552] text-[#2A3D2E] text-lg font-bold mb-5"
+                style={{ fontFamily: "var(--font-playfair)" }}
+              >
+                {i + 1}
+              </span>
+              <h3
+                className="text-2xl font-bold text-[#F5F1E8] mb-3"
+                style={{ fontFamily: "var(--font-playfair)" }}
+              >
+                {step.title}
+              </h3>
+              <p
+                className="text-[#F5F1E8]/65 text-base leading-relaxed"
+                style={{ fontFamily: "var(--font-inter)" }}
+              >
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
 // ── What Perene does ─────────────────────────────────────────────────────────
 function WhatPereneDoes() {
   const tiles = [
@@ -251,6 +317,7 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <HowItWorks />
         <WhatPereneDoes />
         <SignUpCTA />
       </main>

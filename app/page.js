@@ -1,6 +1,7 @@
 import Navbar from "./components/Navbar";
 import Wordmark from "./components/Wordmark";
 import Link from "next/link";
+import GetTheApp from "./components/GetTheApp";
 
 // ── Hero ─────────────────────────────────────────────────────────────────────
 function Hero() {
@@ -66,19 +67,7 @@ function Hero() {
           </p>
 
           <div className="relative">
-            <a
-              href="/signup"
-              className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#C4E552] text-[#2A3D2E] font-bold text-base tracking-wide hover:bg-[#d4f562] active:scale-95 transition-all shadow-sm"
-              style={{ fontFamily: "var(--font-inter)" }}
-            >
-              Sign Up Free →
-            </a>
-            <p
-              className="mt-3 text-sm text-white/60"
-              style={{ fontFamily: "var(--font-inter)" }}
-            >
-              Free while in early access. No credit card required.
-            </p>
+            <GetTheApp onDark />
           </div>
 
         </div>
@@ -189,7 +178,7 @@ function WhatPereneDoes() {
 // ── Sign-up CTA ───────────────────────────────────────────────────────────────
 function SignUpCTA() {
   return (
-    <section id="signup" className="py-24 md:py-32 px-6 md:px-12 bg-[#EDE7D6]">
+    <section id="get-the-app" className="py-24 md:py-32 px-6 md:px-12 bg-[#EDE7D6]">
       <div className="max-w-2xl mx-auto text-center">
         {/* Ornament */}
         <div className="flex items-center justify-center gap-4 mb-10">
@@ -216,27 +205,13 @@ function SignUpCTA() {
           className="text-[#2A3D2E]/65 text-lg leading-relaxed mb-10 max-w-lg mx-auto"
           style={{ fontFamily: "var(--font-inter)" }}
         >
-          Perene is{" "}
-          <span className="font-semibold text-[#2A3D2E]">
-            free while we&apos;re in early access
-          </span>
-          . Sign up to start building your AI-styled wardrobe in minutes.
+          Perene lives on your iPhone. Snap your closet, take the style quiz,
+          and get your first looks in minutes.
         </p>
 
-        <a
-          href="/signup"
-          className="inline-flex items-center gap-2 px-8 py-4 rounded-full bg-[#C4E552] text-[#2A3D2E] font-bold text-base tracking-wide hover:bg-[#d4f562] active:scale-95 transition-all shadow-sm"
-          style={{ fontFamily: "var(--font-inter)" }}
-        >
-          Sign Up Free →
-        </a>
-
-        <p
-          className="mt-5 text-sm text-[#2A3D2E]/40"
-          style={{ fontFamily: "var(--font-inter)" }}
-        >
-          Free while in early access. No credit card required.
-        </p>
+        <div className="flex justify-center text-left">
+          <GetTheApp />
+        </div>
       </div>
     </section>
   );

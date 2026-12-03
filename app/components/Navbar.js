@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Wordmark from "./Wordmark";
+import { APP_STORE_LIVE, APP_STORE_URL } from "@/lib/site";
 
 const LINKS = [
   { label: "How It Works", href: "#how-it-works" },
@@ -106,16 +107,11 @@ export default function Navbar() {
         {/* Right cluster: auth buttons + mobile menu trigger */}
         <div className="flex items-center gap-2" style={{ fontFamily: "var(--font-inter)" }}>
           <a
-            href="/login"
-            className="hidden sm:block px-4 py-2 rounded-full text-[#2A3D2E]/75 text-sm font-medium hover:text-[#2A3D2E] hover:bg-[#2A3D2E]/6 transition-all"
-          >
-            Log In
-          </a>
-          <a
-            href="/signup"
+            href={APP_STORE_LIVE ? APP_STORE_URL : "#get-the-app"}
+            onClick={APP_STORE_LIVE ? undefined : (e) => handleClick(e, "#get-the-app")}
             className="px-5 py-2.5 rounded-full bg-[#C4E552] text-[#2A3D2E] font-semibold text-sm tracking-wide hover:bg-[#d4f562] active:scale-95 transition-all"
           >
-            Sign Up
+            Get the app
           </a>
 
           {/* Mobile menu trigger */}
@@ -196,16 +192,6 @@ export default function Navbar() {
           })}
         </ul>
 
-        {/* Footer: Log In (mobile-equivalent of the desktop link) */}
-        <div className="mt-auto p-4 border-t border-[#2A3D2E]/10">
-          <a
-            href="/login"
-            onClick={() => setMenuOpen(false)}
-            className="block text-center px-4 py-3 rounded-xl border border-[#2A3D2E]/20 text-sm font-semibold text-[#2A3D2E]/80 hover:text-[#2A3D2E] hover:border-[#2A3D2E]/40 transition-all"
-          >
-            Log In
-          </a>
-        </div>
       </aside>
     </>
   );

@@ -204,17 +204,14 @@ export default function ResetPasswordPage() {
               Password updated
             </h1>
             <p className="text-[#2A3D2E]/70 text-sm leading-relaxed mb-8">
-              You&apos;re all set. Using the Perene iPhone app? Open it and log in with your new password.
+              You&apos;re all set. Open the Perene app on your iPhone and log in with your new password.
             </p>
-            <Link href="/dashboard" className={`${buttonClass} block text-center`}>
-              Continue on the web →
-            </Link>
           </>
         )}
 
         <p className="mt-8 text-center text-sm text-[#2A3D2E]/55">
-          <Link href="/login" className="font-semibold text-[#2A3D2E] underline underline-offset-2 hover:text-[#C9A87C]">
-            Back to log in
+          <Link href="/" className="font-semibold text-[#2A3D2E] underline underline-offset-2 hover:text-[#C9A87C]">
+            Back to myperene.com
           </Link>
         </p>
       </div>

@@ -85,7 +85,7 @@ function HowItWorks() {
     },
     {
       title: "Take the style quiz",
-      body:  "A few quick questions about your style, your body, and where life takes you.",
+      body:  "A few quick questions about your style and where life takes you.",
     },
     {
       title: "Get dressed",

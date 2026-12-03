@@ -3,7 +3,7 @@
 // The site's single call to action. Before release: an email "notify me" form
 // (Mailchimp, via /api/waitlist). After release: an App Store button.
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import { APP_STORE_LIVE, APP_STORE_URL } from "@/lib/site";
 
 function AppleGlyph({ className }) {
@@ -15,6 +15,7 @@ function AppleGlyph({ className }) {
 }
 
 export default function GetTheApp({ onDark = false, compact = false }) {
+  const inputId = useId();
   const [email, setEmail] = useState("");
   const [state, setState] = useState({ status: "idle", message: "" });
 
@@ -68,9 +69,9 @@ export default function GetTheApp({ onDark = false, compact = false }) {
   return (
     <div style={{ fontFamily: "var(--font-inter)" }}>
       <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2 max-w-md">
-        <label htmlFor="notify-email" className="sr-only">Email address</label>
+        <label htmlFor={inputId} className="sr-only">Email address</label>
         <input
-          id="notify-email"
+          id={inputId}
           type="email"
           required
           autoComplete="email"

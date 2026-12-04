@@ -75,7 +75,11 @@ export default function SignupScreen() {
     });
     setLoading(false);
     if (authError) {
-      setError(authError.message);
+      setError(
+        /already registered|already exists/i.test(authError.message)
+          ? "There's already a Perene account with this email. Log in instead, or use Forgot password on the log-in screen."
+          : authError.message
+      );
       return;
     }
     // Ticked "styling tips and updates" → add to the Mailchimp list (tag App).

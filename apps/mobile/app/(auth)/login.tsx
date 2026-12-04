@@ -32,7 +32,13 @@ export default function LoginScreen() {
       password,
     });
     setLoading(false);
-    if (authError) setError(authError.message);
+    if (authError) {
+      setError(
+        /invalid login credentials/i.test(authError.message)
+          ? "That email and password don't match. Try again, or tap Forgot password."
+          : authError.message
+      );
+    }
   }
 
   // Emails a recovery link. The link opens myperene.com/reset-password, where
@@ -50,6 +56,12 @@ export default function LoginScreen() {
       redirectTo: "https://myperene.com/reset-password",
     });
     setSendingReset(false);
+    // Supabase allows one reset email per minute: a second tap means the first
+    // link is already on its way, so say that instead of "couldn't send".
+    if (resetError && (resetError.status === 429 || /rate limit|security purposes/i.test(resetError.message))) {
+      setNotice(`We just sent a reset link to ${trimmed}. Check your email (and spam). You can request another in a minute.`);
+      return;
+    }
     // Same message whether or not the account exists.
     if (resetError && !/not found|no user/i.test(resetError.message)) {
       setError("Couldn't send the email right now. Please try again in a few minutes.");

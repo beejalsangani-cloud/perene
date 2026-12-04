@@ -10,7 +10,8 @@
 import { requireUser } from "@/lib/auth";
 import { pereneTurn } from "@/lib/perene-agent";
 
-export const maxDuration = 60;
+// Vercel Pro: allow slow first turns (describing a whole closet) plus one retry.
+export const maxDuration = 300;
 
 export async function POST(request) {
   const { userId, response } = await requireUser(request);

@@ -18,6 +18,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { supabase } from "@/lib/supabase";
 import Wordmark from "@/app/components/Wordmark";
+import { APP_STORE_URL } from "@/lib/site";
 
 const MIN_LENGTH = 8;
 
@@ -225,13 +226,20 @@ export default function ResetPasswordPage() {
             <p className="text-[#2A3D2E]/70 text-sm leading-relaxed mb-8">
               You&apos;re all set. Open the Perene app on your iPhone and log in with your new password.
             </p>
+            <a href="perene://" className={`${buttonClass} block text-center`}>
+              Open the Perene app →
+            </a>
+            <p className="mt-4 text-center text-xs text-[#2A3D2E]/50">
+              Don&apos;t have the app yet?{" "}
+              <a href={APP_STORE_URL} className="underline underline-offset-2">Get it on the App Store</a>
+            </p>
           </>
         )}
 
         <p className="mt-8 text-center text-sm text-[#2A3D2E]/55">
-          <Link href="/" className="font-semibold text-[#2A3D2E] underline underline-offset-2 hover:text-[#C9A87C]">
-            Back to myperene.com
-          </Link>
+          <a href="perene://" className="font-semibold text-[#2A3D2E] underline underline-offset-2 hover:text-[#C9A87C]">
+            Back to the Perene app
+          </a>
         </p>
       </div>
     </main>

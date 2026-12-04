@@ -5,8 +5,9 @@
 // 1. "request": enter an email → Supabase emails a recovery link that points
 //    back to this page. (The iOS app's "Forgot password?" sends the same email
 //    with the same redirect, so every reset finishes here.)
-// 2. "update": the link lands here with a recovery session in the URL hash;
-//    supabase-js picks it up (detectSessionInUrl) and fires PASSWORD_RECOVERY.
+// 2. "update": the branded email links here with ?token_hash=…&type=recovery,
+//    which is exchanged via verifyOtp. (Older links carry the session in the
+//    URL hash; supabase-js picks those up and fires PASSWORD_RECOVERY.)
 //    The user sets a new password via updateUser.
 // 3. "done": confirm, and point app users back to the app to log in.
 //
@@ -42,7 +43,25 @@ export default function ResetPasswordPage() {
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // The URL hash only exists in the browser, so read it after hydration.
+    // Branded reset emails link here directly with ?token_hash=…&type=recovery
+    // (so the link domain matches the sender, which keeps it out of spam).
+    // Exchange it for a recovery session in the browser.
+    const query = new URLSearchParams(window.location.search);
+    const tokenHash = query.get("token_hash");
+    if (tokenHash && query.get("type") === "recovery") {
+      supabase.auth.verifyOtp({ type: "recovery", token_hash: tokenHash }).then(({ error: err }) => {
+        if (err) {
+          setError("That reset link has expired or was already used. Request a new one below.");
+          setMode("request");
+        } else {
+          setMode("update");
+        }
+        window.history.replaceState(null, "", "/reset-password");
+      });
+    }
+
+    // Older-style links: the recovery session arrives in the URL hash, which
+    // only exists in the browser, so read it after hydration.
     const timer = setTimeout(() => {
       const hash = readHashParams();
       if (hash.get("error_description")) {

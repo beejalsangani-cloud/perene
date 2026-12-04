@@ -16,7 +16,11 @@
         "NSCameraUsageDescription": "Perene uses your camera so you can photograph clothing to add to your closet.",
         "NSPhotoLibraryUsageDescription": "Perene needs access to your photos so you can add existing clothing pictures to your closet.",
         "ITSAppUsesNonExemptEncryption": false
-      }
+      },
+      "associatedDomains": [
+        "applinks:myperene.com",
+        "applinks:www.myperene.com"
+      ]
     },
     "android": {
       "package": "com.perene.app",

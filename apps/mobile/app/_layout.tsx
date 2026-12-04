@@ -54,7 +54,9 @@ function RootNavigator() {
     const inAuthGroup = segments[0] === "(auth)";
     if (!session && !inAuthGroup) {
       router.replace("/(auth)/login");
-    } else if (session && inAuthGroup) {
+    } else if (session && inAuthGroup && segments[1] !== "reset-password") {
+      // The reset screen signs the customer in (recovery session) before they
+      // pick a new password, so it's allowed to stay open with a session.
       router.replace("/(tabs)");
     }
   }, [session, initializing, segments, router]);

@@ -1,4 +1,5 @@
 import { Playfair_Display, Inter, Italiana } from "next/font/google";
+import AuthLinkForwarder from "./components/AuthLinkForwarder";
 import { Analytics } from "@vercel/analytics/react";
 import ServiceWorkerRegistrar from "@/app/components/ServiceWorkerRegistrar";
 import "./globals.css";
@@ -78,6 +79,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${playfair.variable} ${inter.variable} ${italiana.variable}`}>
       <body>
+        <AuthLinkForwarder />
         {children}
         <ServiceWorkerRegistrar />
         <Analytics />

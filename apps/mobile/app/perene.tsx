@@ -30,6 +30,7 @@ import { OutfitCard, OUTFIT_CARD_WIDTH } from "~/components/perene/OutfitCard";
 import { tap } from "~/lib/haptics";
 import { QUICK_PROMPTS, QUICK_STARTS } from "~/lib/perene";
 import { compressForUpload } from "~/lib/wardrobe";
+import { ApiError } from "~/lib/api";
 import { setPendingCapture } from "~/lib/pendingCapture";
 
 // Perene, the stylist. A chat on forest green: short replies with a bold lead
@@ -170,6 +171,17 @@ function Chip({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
+// Customer-facing wording for a failed send. Server messages for expected
+// cases (daily limit, empty message) are already written for customers.
+function friendlyError(e: unknown): string {
+  if (e instanceof ApiError) {
+    if (e.status === 400 || e.status === 429) return e.message;
+    if (e.status === 401) return "Your session expired. Log out and back in, then try again.";
+    return "Perene couldn't answer just now. Your message is still there. Tap send to try again.";
+  }
+  return "Looks like you're offline. Check your connection, then tap send to try again.";
+}
+
 export default function PereneScreen() {
   const router = useRouter();
   const params = useLocalSearchParams<{ prompt?: string }>();
@@ -214,7 +226,14 @@ export default function PereneScreen() {
     setAttachment(null);
     send.mutate(
       { text: t, image },
-      { onError: (e) => Alert.alert("Perene", e instanceof Error ? e.message : "Something went wrong.") }
+      {
+        onError: (e) => {
+          // Never lose what they typed: put the message (and photo) back.
+          setDraft((cur) => (cur.trim() ? cur : t));
+          if (photo) setAttachment((cur) => cur ?? photo);
+          Alert.alert("Perene", friendlyError(e));
+        },
+      }
     );
   }
 

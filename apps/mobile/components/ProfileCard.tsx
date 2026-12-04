@@ -1,6 +1,7 @@
 import { Pressable, Text, View } from "react-native";
 import { useRouter } from "expo-router";
 import { PALETTE_SWATCHES, type StyleProfile } from "@perene/shared";
+import { fromProfile } from "~/lib/styleQuiz";
 
 function Pill({
   label,
@@ -45,6 +46,8 @@ export function ProfileCard({ profile }: { profile: StyleProfile | null }) {
     );
   }
 
+  // Same pruning as the quiz: hide answers that don't fit the saved gender
+  // (e.g. an old "Petite" on a man's profile).
   const {
     style_descriptors = [],
     typical_events = [],
@@ -53,7 +56,7 @@ export function ProfileCard({ profile }: { profile: StyleProfile | null }) {
     age_range,
     body_type,
     budget_range,
-  } = profile;
+  } = { ...profile, ...fromProfile(profile) };
 
   const details = [
     { label: "Gender", value: gender },

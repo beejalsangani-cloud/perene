@@ -13,7 +13,7 @@ import { useRestorePurchases } from "~/hooks/useRestorePurchases";
 import { useDeleteAccount } from "~/hooks/useDeleteAccount";
 import { ENTITLEMENT_ID, hasActiveEntitlement } from "~/lib/revenuecat";
 import { success, warning } from "~/lib/haptics";
-import { EMPTY, FIELDS, fromProfile, toggleAnswer, type FieldDef } from "~/lib/styleQuiz";
+import { EMPTY, FIELDS, fromProfile, optionsFor, toggleAnswer, type FieldDef } from "~/lib/styleQuiz";
 import QuizChip from "~/components/QuizChip";
 
 // ── Section ──────────────────────────────────────────────────────────────────
@@ -44,7 +44,7 @@ function Section({
         ) : null}
       </View>
       <View className="flex-row flex-wrap gap-2">
-        {field.options.map((opt) => (
+        {optionsFor(field, answers.gender).map((opt) => (
           <QuizChip
             key={opt}
             label={opt}

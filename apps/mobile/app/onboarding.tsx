@@ -11,7 +11,7 @@ import { PALETTE_SWATCHES } from "@perene/shared";
 import { useAuth } from "~/context/AuthContext";
 import { useProfile } from "~/hooks/useProfile";
 import { useUpdateProfile, type ProfileAnswers } from "~/hooks/useUpdateProfile";
-import { EMPTY, FIELDS, fromProfile, toggleAnswer } from "~/lib/styleQuiz";
+import { EMPTY, FIELDS, fromProfile, optionsFor, toggleAnswer } from "~/lib/styleQuiz";
 import QuizChip from "~/components/QuizChip";
 import { success, tap } from "~/lib/haptics";
 
@@ -88,7 +88,7 @@ export default function Onboarding() {
         </View>
 
         <View className="flex-row flex-wrap gap-2">
-          {field.options.map((opt) => (
+          {optionsFor(field, answers.gender).map((opt) => (
             <QuizChip
               key={opt}
               label={opt}

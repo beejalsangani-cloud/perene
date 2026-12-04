@@ -14,17 +14,34 @@ export interface FieldDef {
   /** Full question used in the onboarding quiz. */
   question: string;
   kind: FieldKind;
+  /** Default options (women's set, and the base for everyone). */
   options: readonly string[];
+  /** Replacement options for men, or for people who chose not to say /
+   *  non-binary ("neutral"). Fields without these ask the same of everyone. */
+  optionsFor?: { man?: readonly string[]; neutral?: readonly string[] };
   hint: string;
 }
 
 export const FIELDS: readonly FieldDef[] = [
+  // Asked first: the style, body-type and other options below adapt to it.
+  {
+    id: "gender",
+    title: "How you identify",
+    question: "How do you identify?",
+    kind: "single",
+    options: ["Woman", "Man", "Non-binary", "Prefer not to say"],
+    hint: "Personalizes your recommendations.",
+  },
   {
     id: "style_descriptors",
     title: "My style",
     question: "Which words describe your style?",
     kind: "multi",
     options: ["Classic", "Edgy", "Romantic", "Minimalist", "Bohemian", "Sporty", "Glamorous", "Casual"],
+    optionsFor: {
+      man: ["Classic", "Minimalist", "Smart casual", "Streetwear", "Rugged", "Preppy", "Sporty", "Casual"],
+      neutral: ["Classic", "Minimalist", "Smart casual", "Streetwear", "Edgy", "Bohemian", "Sporty", "Casual"],
+    },
     hint: "Pick the words that sound like you.",
   },
   {
@@ -33,6 +50,10 @@ export const FIELDS: readonly FieldDef[] = [
     question: "What do you usually dress for?",
     kind: "multi",
     options: ["Work", "Date nights", "Weekend brunches", "Parties", "Travel", "Workouts", "Errands"],
+    optionsFor: {
+      man: ["Work", "Date nights", "Weekends out", "Parties", "Travel", "Workouts", "Errands"],
+      neutral: ["Work", "Date nights", "Weekends out", "Parties", "Travel", "Workouts", "Errands"],
+    },
     hint: "What do you typically dress for?",
   },
   {
@@ -57,15 +78,11 @@ export const FIELDS: readonly FieldDef[] = [
     question: "What's your body type?",
     kind: "single",
     options: ["Petite", "Tall", "Athletic", "Curvy", "Plus-size", "Straight / Rectangle"],
+    optionsFor: {
+      man: ["Slim", "Average", "Athletic", "Broad", "Shorter", "Tall", "Big & tall"],
+      neutral: ["Slim", "Average", "Athletic", "Curvy", "Shorter", "Tall", "Plus-size"],
+    },
     hint: "Optional — helps tailor fit.",
-  },
-  {
-    id: "gender",
-    title: "How you identify",
-    question: "How do you identify?",
-    kind: "single",
-    options: ["Woman", "Man", "Non-binary", "Prefer not to say"],
-    hint: "Personalizes your recommendations.",
   },
   {
     id: "age_range",
@@ -85,6 +102,42 @@ export const FIELDS: readonly FieldDef[] = [
   },
 ] as const;
 
+type GenderGroup = "woman" | "man" | "neutral";
+
+export function genderGroup(gender: string | null | undefined): GenderGroup {
+  // Skipped the question → neutral options, rather than assuming women's.
+  if (!gender) return "neutral";
+  if (gender === "Man") return "man";
+  if (gender === "Woman") return "woman";
+  return "neutral";
+}
+
+/** The options to show for a field, given the answer to "How do you identify?".
+ *  Skipping the gender question gets the neutral set. */
+export function optionsFor(field: FieldDef, gender: string | null | undefined): readonly string[] {
+  const group = genderGroup(gender);
+  if (group === "man" && field.optionsFor?.man) return field.optionsFor.man;
+  if (group === "neutral" && field.optionsFor?.neutral) return field.optionsFor.neutral;
+  return field.options;
+}
+
+/** After gender changes, drop answers that aren't offered for the new gender
+ *  (e.g. "Petite" once someone picks Man). */
+function pruneForGender(answers: ProfileAnswers): ProfileAnswers {
+  const next = { ...answers };
+  for (const f of FIELDS) {
+    if (f.id === "gender" || !f.optionsFor) continue;
+    const allowed = new Set(optionsFor(f, next.gender));
+    const v = next[f.id];
+    if (Array.isArray(v)) {
+      (next as Record<string, unknown>)[f.id] = v.filter((x) => allowed.has(x));
+    } else if (v && !allowed.has(v as string)) {
+      (next as Record<string, unknown>)[f.id] = null;
+    }
+  }
+  return next;
+}
+
 export const EMPTY: ProfileAnswers = {
   gender: null,
   age_range: null,
@@ -97,7 +150,9 @@ export const EMPTY: ProfileAnswers = {
 };
 
 export function fromProfile(p: StyleProfile | null | undefined): ProfileAnswers {
-  return {
+  // Prune answers that don't fit the saved gender (e.g. an old "Petite" on a
+  // man's profile) so the editor shows, and saves, only valid choices.
+  return pruneForGender({
     gender: p?.gender ?? null,
     age_range: p?.age_range ?? null,
     body_type: p?.body_type ?? null,
@@ -106,14 +161,15 @@ export function fromProfile(p: StyleProfile | null | undefined): ProfileAnswers 
     typical_events: p?.typical_events ?? [],
     budget_range: p?.budget_range ?? null,
     color_preferences: p?.color_preferences ?? [],
-  };
+  });
 }
 
 // Toggle one option: single-choice fields switch (tapping the current choice
 // clears it); multi-choice fields add or remove the option.
 export function toggleAnswer(prev: ProfileAnswers, field: FieldDef, value: string): ProfileAnswers {
   if (field.kind === "single") {
-    return { ...prev, [field.id]: prev[field.id] === value ? null : value };
+    const next = { ...prev, [field.id]: prev[field.id] === value ? null : value };
+    return field.id === "gender" ? pruneForGender(next) : next;
   }
   const list = (prev[field.id] as string[]) ?? [];
   const next = list.includes(value) ? list.filter((v) => v !== value) : [...list, value];

@@ -111,7 +111,7 @@ export function InspirationSheet({
             >
               {getLook.isPending ? (
                 <>
-                  <ActivityIndicator color="#2A3D2E" size="small" />
+                  <ActivityIndicator color="#073B25" size="small" />
                   <Text className="text-sm font-sans-bold text-forest">
                     Reading the look…
                   </Text>

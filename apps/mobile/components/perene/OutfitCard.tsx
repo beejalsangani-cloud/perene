@@ -90,7 +90,7 @@ export function OutfitCard({ data, index }: { data: PereneOutfit; index: number 
                   className="flex-row items-center gap-1 rounded-full border border-forest/15 bg-white px-2.5 py-1"
                 >
                   <Text className="text-[11px] font-sans-medium text-forest">{r.name}</Text>
-                  <Ionicons name="arrow-forward" size={10} color="#2A3D2E" />
+                  <Ionicons name="arrow-forward" size={10} color="#073B25" />
                 </Pressable>
               ))}
             </View>
@@ -113,7 +113,7 @@ export function OutfitCard({ data, index }: { data: PereneOutfit; index: number 
               saved ? "bg-forest" : "border border-forest/20"
             }`}
           >
-            <Ionicons name={saved ? "heart" : "heart-outline"} size={14} color={saved ? "#C4E552" : "#2A3D2E"} />
+            <Ionicons name={saved ? "heart" : "heart-outline"} size={14} color={saved ? "#C4E552" : "#073B25"} />
             <Text className={`text-xs font-sans-semibold ${saved ? "text-cream" : "text-forest"}`}>
               {saved ? "Saved" : "Save"}
             </Text>

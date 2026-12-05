@@ -16,7 +16,7 @@ function iconForCode(code: number): keyof typeof Ionicons.glyphMap {
 export function WeatherIcon({
   code,
   size = 22,
-  color = "#2A3D2E",
+  color = "#073B25",
 }: {
   code: number;
   size?: number;

@@ -105,7 +105,7 @@ export default function LoginScreen() {
                 autoComplete="email"
                 textContentType="emailAddress"
                 placeholder="you@example.com"
-                placeholderTextColor="rgba(42,61,46,0.3)"
+                placeholderTextColor="rgba(7,59,37,0.3)"
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
             </View>
@@ -121,7 +121,7 @@ export default function LoginScreen() {
                 autoComplete="password"
                 textContentType="password"
                 placeholder="Your password"
-                placeholderTextColor="rgba(42,61,46,0.3)"
+                placeholderTextColor="rgba(7,59,37,0.3)"
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
               <Pressable

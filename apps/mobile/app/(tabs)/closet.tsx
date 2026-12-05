@@ -94,7 +94,7 @@ function EmptyState({ onAdd }: { onAdd: () => void }) {
   return (
     <View className="flex-1 items-center justify-center px-10 py-24">
       <View className="mb-6 h-20 w-20 items-center justify-center rounded-full bg-forest/6">
-        <Ionicons name="shirt-outline" size={34} color="rgba(42,61,46,0.3)" />
+        <Ionicons name="shirt-outline" size={34} color="rgba(7,59,37,0.3)" />
       </View>
       <Text className="font-display text-2xl text-forest">Your closet is empty</Text>
       <Text className="mt-2 max-w-xs text-center text-sm font-sans leading-relaxed text-forest/50">
@@ -196,7 +196,7 @@ export default function ClosetScreen() {
             <RefreshControl
               refreshing={isRefetching}
               onRefresh={refetch}
-              tintColor="#2A3D2E"
+              tintColor="#073B25"
             />
           }
           renderItem={({ item }) => (

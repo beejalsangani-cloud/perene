@@ -127,7 +127,7 @@ export default function Onboarding() {
           }`}
         >
           {save.isPending ? (
-            <ActivityIndicator color="#2A3D2E" size="small" />
+            <ActivityIndicator color="#073B25" size="small" />
           ) : (
             <Text className="text-base font-sans-bold text-forest">{ctaLabel}</Text>
           )}

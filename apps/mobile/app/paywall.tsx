@@ -147,7 +147,7 @@ export default function Paywall() {
             hitSlop={12}
             className="h-9 w-9 items-center justify-center rounded-full active:opacity-60"
           >
-            <Ionicons name="close" size={24} color="rgba(42,61,46,0.45)" />
+            <Ionicons name="close" size={24} color="rgba(7,59,37,0.45)" />
           </Pressable>
         ) : null}
       </View>
@@ -246,7 +246,7 @@ export default function Paywall() {
           }`}
         >
           {purchase.isPending ? (
-            <ActivityIndicator color="#2A3D2E" size="small" />
+            <ActivityIndicator color="#073B25" size="small" />
           ) : (
             <Text className="text-base font-sans-bold text-forest">{ctaLabel}</Text>
           )}

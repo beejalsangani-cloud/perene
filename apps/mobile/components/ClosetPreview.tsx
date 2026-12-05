@@ -36,7 +36,7 @@ export function ClosetPreview({
       ) : count === 0 ? (
         <View className="flex-row items-center gap-3 py-1">
           <View className="h-12 w-12 items-center justify-center rounded-xl bg-lime/25">
-            <Ionicons name="add" size={22} color="#2A3D2E" />
+            <Ionicons name="add" size={22} color="#073B25" />
           </View>
           <Text className="flex-1 text-sm font-sans text-forest/70">
             Your closet is empty —{" "}

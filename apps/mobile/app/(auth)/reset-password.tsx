@@ -80,7 +80,7 @@ export default function ResetPasswordScreen() {
 
           {mode === "verifying" ? (
             <View className="mt-12 items-center gap-3">
-              <ActivityIndicator color="#2A3D2E" />
+              <ActivityIndicator color="#073B25" />
               <Text className="text-sm font-sans text-forest/60">Checking your reset link…</Text>
             </View>
           ) : null}
@@ -116,7 +116,7 @@ export default function ResetPasswordScreen() {
                     autoComplete="password-new"
                     textContentType="newPassword"
                     placeholder="New password"
-                    placeholderTextColor="rgba(42,61,46,0.3)"
+                    placeholderTextColor="rgba(7,59,37,0.3)"
                     className={inputClass}
                   />
                 </View>
@@ -129,7 +129,7 @@ export default function ResetPasswordScreen() {
                     autoComplete="password-new"
                     textContentType="newPassword"
                     placeholder="Type it again"
-                    placeholderTextColor="rgba(42,61,46,0.3)"
+                    placeholderTextColor="rgba(7,59,37,0.3)"
                     className={inputClass}
                   />
                 </View>

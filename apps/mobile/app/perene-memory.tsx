@@ -44,7 +44,7 @@ export default function PereneMemoryScreen() {
           className="h-10 w-10 items-center justify-center rounded-full bg-forest/5"
           accessibilityLabel="Back"
         >
-          <Ionicons name="chevron-back" size={22} color="#2A3D2E" />
+          <Ionicons name="chevron-back" size={22} color="#073B25" />
         </Pressable>
       </View>
 
@@ -66,7 +66,7 @@ export default function PereneMemoryScreen() {
               value={draft}
               onChangeText={setDraft}
               placeholder="e.g. I never wear heels"
-              placeholderTextColor="rgba(42,61,46,0.35)"
+              placeholderTextColor="rgba(7,59,37,0.35)"
               maxLength={280}
               className="flex-1 py-3 text-sm font-sans text-forest"
               onSubmitEditing={submit}
@@ -83,7 +83,7 @@ export default function PereneMemoryScreen() {
 
           <View className="mt-6 gap-2">
             {memory.isLoading ? (
-              <ActivityIndicator color="#2A3D2E" className="mt-6" />
+              <ActivityIndicator color="#073B25" className="mt-6" />
             ) : facts.length === 0 ? (
               <View className="items-center rounded-2xl border border-dashed border-forest/15 px-6 py-8">
                 <Text className="text-center text-sm font-sans text-forest/55">
@@ -103,7 +103,7 @@ export default function PereneMemoryScreen() {
                     hitSlop={10}
                     accessibilityLabel={`Forget: ${f.fact}`}
                   >
-                    <Ionicons name="close" size={18} color="rgba(42,61,46,0.45)" />
+                    <Ionicons name="close" size={18} color="rgba(7,59,37,0.45)" />
                   </Pressable>
                 </View>
               ))

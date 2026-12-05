@@ -134,7 +134,7 @@ function MissingItem({ item }: { item: MissingItemType }) {
             className="flex-row items-center gap-1.5 self-start rounded-full bg-lime px-5 py-2.5 active:opacity-80"
           >
             <Text className="text-sm font-sans-bold text-forest">Shop the look</Text>
-            <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={14} color="#2A3D2E" />
+            <Ionicons name={expanded ? "chevron-up" : "chevron-down"} size={14} color="#073B25" />
           </Pressable>
 
           {expanded ? (
@@ -175,7 +175,7 @@ export default function OutfitDetailScreen() {
         hitSlop={8}
         className="h-9 w-9 items-center justify-center rounded-full bg-forest/8 active:opacity-70"
       >
-        <Ionicons name="chevron-back" size={20} color="#2A3D2E" />
+        <Ionicons name="chevron-back" size={20} color="#073B25" />
       </Pressable>
     </View>
   );
@@ -315,7 +315,7 @@ export default function OutfitDetailScreen() {
             onPress={onShare}
             className="flex-row items-center gap-1.5 rounded-full border-2 border-forest/15 px-5 py-3 active:opacity-70"
           >
-            <Ionicons name="share-outline" size={16} color="#2A3D2E" />
+            <Ionicons name="share-outline" size={16} color="#073B25" />
             <Text className="text-sm font-sans-bold text-forest/70">Share</Text>
           </Pressable>
         </View>

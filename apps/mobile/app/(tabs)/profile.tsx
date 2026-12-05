@@ -99,7 +99,7 @@ function MembershipSection() {
           <Ionicons
             name={isSubscribed ? "checkmark-circle" : "sparkles-outline"}
             size={22}
-            color={isSubscribed ? "#2A3D2E" : "#C9A87C"}
+            color={isSubscribed ? "#073B25" : "#C9A87C"}
           />
           <View className="flex-1">
             <Text className="text-sm font-sans-bold text-forest">
@@ -132,7 +132,7 @@ function MembershipSection() {
           className="flex-row items-center justify-center gap-2 rounded-xl border border-forest/15 py-3 active:opacity-70"
         >
           {restore.isPending ? (
-            <ActivityIndicator color="#2A3D2E" size="small" />
+            <ActivityIndicator color="#073B25" size="small" />
           ) : (
             <Text className="text-sm font-sans-semibold text-forest/70">
               Restore Purchases
@@ -190,9 +190,9 @@ function HelpSection() {
               i > 0 ? "border-t border-forest/8" : ""
             }`}
           >
-            <Ionicons name={link.icon} size={18} color="rgba(42,61,46,0.65)" />
+            <Ionicons name={link.icon} size={18} color="rgba(7,59,37,0.65)" />
             <Text className="flex-1 text-sm font-sans-semibold text-forest">{link.label}</Text>
-            <Ionicons name="open-outline" size={14} color="rgba(42,61,46,0.35)" />
+            <Ionicons name="open-outline" size={14} color="rgba(7,59,37,0.35)" />
           </Pressable>
         ))}
       </View>
@@ -226,7 +226,7 @@ function DeleteAccountSection() {
         onPress={() => setOpen(true)}
         className="flex-row items-center justify-center gap-2 py-2 active:opacity-60"
       >
-        <Ionicons name="trash-outline" size={14} color="rgba(42,61,46,0.45)" />
+        <Ionicons name="trash-outline" size={14} color="rgba(7,59,37,0.45)" />
         <Text className="text-xs font-sans-semibold text-forest/45">Delete account</Text>
       </Pressable>
 
@@ -375,7 +375,7 @@ export default function ProfileScreen() {
           onPress={signOut}
           className="mt-2 flex-row items-center justify-center gap-2 rounded-xl border-2 border-forest/15 py-3 active:opacity-70"
         >
-          <Ionicons name="log-out-outline" size={16} color="rgba(42,61,46,0.65)" />
+          <Ionicons name="log-out-outline" size={16} color="rgba(7,59,37,0.65)" />
           <Text className="text-sm font-sans-semibold text-forest/65">Sign out</Text>
         </Pressable>
 
@@ -394,12 +394,12 @@ export default function ProfileScreen() {
           >
             {update.isPending ? (
               <>
-                <ActivityIndicator color="#2A3D2E" size="small" />
+                <ActivityIndicator color="#073B25" size="small" />
                 <Text className="text-sm font-sans-bold text-forest">Saving…</Text>
               </>
             ) : justSaved ? (
               <>
-                <Ionicons name="checkmark" size={16} color="#2A3D2E" />
+                <Ionicons name="checkmark" size={16} color="#073B25" />
                 <Text className="text-sm font-sans-bold text-forest">Saved ✓</Text>
               </>
             ) : (

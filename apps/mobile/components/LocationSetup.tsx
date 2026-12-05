@@ -53,7 +53,7 @@ export function LocationSetup() {
     <View className="rounded-2xl border border-forest/10 bg-white p-5">
       <View className="flex-row items-start gap-3">
         <View className="h-10 w-10 items-center justify-center rounded-xl bg-cream">
-          <Ionicons name="location-outline" size={20} color="#2A3D2E" />
+          <Ionicons name="location-outline" size={20} color="#073B25" />
         </View>
         <View className="flex-1">
           <Text className="text-[11px] font-sans-semibold uppercase tracking-widest text-forest/45">
@@ -73,7 +73,7 @@ export function LocationSetup() {
           value={city}
           onChangeText={setCity}
           placeholder="e.g. Miami, FL"
-          placeholderTextColor="rgba(42,61,46,0.3)"
+          placeholderTextColor="rgba(7,59,37,0.3)"
           editable={!busy}
           onSubmitEditing={save}
           returnKeyType="done"
@@ -85,7 +85,7 @@ export function LocationSetup() {
           className="items-center justify-center rounded-xl bg-lime px-5 active:opacity-80 disabled:opacity-40"
         >
           {busy ? (
-            <ActivityIndicator size="small" color="#2A3D2E" />
+            <ActivityIndicator size="small" color="#073B25" />
           ) : (
             <Text className="text-sm font-sans-bold text-forest">Set</Text>
           )}

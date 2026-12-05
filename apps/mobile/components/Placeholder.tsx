@@ -17,7 +17,7 @@ export function Placeholder({
     <SafeAreaView className="flex-1 bg-cream" edges={["top"]}>
       <View className="flex-1 items-center justify-center px-10">
         <View className="mb-5 h-16 w-16 items-center justify-center rounded-2xl bg-lime/25">
-          <Ionicons name={icon} size={28} color="#2A3D2E" />
+          <Ionicons name={icon} size={28} color="#073B25" />
         </View>
         <Text className="font-display text-3xl text-forest">{title}</Text>
         <Text className="mt-2 text-center text-sm font-sans text-forest/55">

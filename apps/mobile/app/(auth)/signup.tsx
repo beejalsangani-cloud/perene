@@ -137,7 +137,7 @@ export default function SignupScreen() {
                 value={firstName}
                 onChangeText={setFirstName}
                 placeholder="Beejal"
-                placeholderTextColor="rgba(42,61,46,0.3)"
+                placeholderTextColor="rgba(7,59,37,0.3)"
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
             </View>
@@ -153,7 +153,7 @@ export default function SignupScreen() {
                 keyboardType="email-address"
                 autoComplete="email"
                 placeholder="you@example.com"
-                placeholderTextColor="rgba(42,61,46,0.3)"
+                placeholderTextColor="rgba(7,59,37,0.3)"
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
               {suggestion ? (
@@ -175,7 +175,7 @@ export default function SignupScreen() {
                 secureTextEntry
                 autoComplete="password-new"
                 placeholder="At least 6 characters"
-                placeholderTextColor="rgba(42,61,46,0.3)"
+                placeholderTextColor="rgba(7,59,37,0.3)"
                 className="rounded-xl border-2 border-forest/15 bg-white px-4 py-3 text-sm text-forest"
               />
             </View>

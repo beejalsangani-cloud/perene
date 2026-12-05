@@ -100,14 +100,14 @@ function SlotCard({
     return (
       <View className="flex-1 overflow-hidden rounded-2xl border border-forest/10">
         <LinearGradient
-          colors={["#EDE7D6", "rgba(201,168,124,0.30)", "rgba(42,61,46,0.18)"]}
+          colors={["#EDE7D6", "rgba(201,168,124,0.30)", "rgba(7,59,37,0.18)"]}
           className="aspect-[4/5] items-center justify-center"
         >
           <Text className="text-5xl text-gold/50">✦</Text>
         </LinearGradient>
         <View className="absolute inset-x-0 bottom-0 gap-2.5 px-4 pb-4 pt-12">
           <LinearGradient
-            colors={["transparent", "rgba(42,61,46,0.55)", "rgba(42,61,46,0.88)"]}
+            colors={["transparent", "rgba(7,59,37,0.55)", "rgba(7,59,37,0.88)"]}
             locations={[0, 0.5, 1]}
             pointerEvents="none"
             style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
@@ -157,7 +157,7 @@ function SlotCard({
         pointerEvents="none"
       >
         <LinearGradient
-          colors={["transparent", "rgba(42,61,46,0.5)", "rgba(42,61,46,0.92)"]}
+          colors={["transparent", "rgba(7,59,37,0.5)", "rgba(7,59,37,0.92)"]}
           locations={[0, 0.5, 1]}
           style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }}
         />

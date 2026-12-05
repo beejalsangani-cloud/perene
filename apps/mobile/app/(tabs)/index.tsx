@@ -73,7 +73,7 @@ export default function HomeScreen() {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor="#2A3D2E"
+            tintColor="#073B25"
           />
         }
       >
@@ -109,7 +109,7 @@ export default function HomeScreen() {
           >
             <Text className="text-sm font-sans text-cream/55">Tell Perene…</Text>
             <View className="h-8 w-8 items-center justify-center rounded-full bg-lime">
-              <Ionicons name="arrow-up" size={16} color="#2A3D2E" />
+              <Ionicons name="arrow-up" size={16} color="#073B25" />
             </View>
           </Pressable>
           <View className="mt-3 flex-row flex-wrap gap-2">

@@ -28,7 +28,7 @@ const RECIPIENTS = [
 function Row({ icon, children }: { icon: keyof typeof Ionicons.glyphMap; children: React.ReactNode }) {
   return (
     <View className="flex-row gap-3">
-      <Ionicons name={icon} size={18} color="#2A3D2E" style={{ marginTop: 1 }} />
+      <Ionicons name={icon} size={18} color="#073B25" style={{ marginTop: 1 }} />
       <Text className="flex-1 text-sm leading-relaxed font-sans text-forest/80">{children}</Text>
     </View>
   );
@@ -141,7 +141,7 @@ export default function AiConsentScreen() {
           accessibilityLabel="Agree and continue"
         >
           {saving ? (
-            <ActivityIndicator color="#2A3D2E" />
+            <ActivityIndicator color="#073B25" />
           ) : (
             <Text className="text-sm font-sans-bold text-forest">Agree & continue</Text>
           )}

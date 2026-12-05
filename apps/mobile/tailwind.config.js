@@ -11,7 +11,7 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        forest: "#2A3D2E",
+        forest: "#073B25",
         cream: "#F5F1E8",
         lime: "#C4E552",
         "lime-bright": "#D4F562",

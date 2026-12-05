@@ -393,7 +393,7 @@ export default function PereneScreen() {
                   className="absolute -right-2 -top-2 h-6 w-6 items-center justify-center rounded-full bg-cream"
                   accessibilityLabel="Remove photo"
                 >
-                  <Ionicons name="close" size={14} color="#2A3D2E" />
+                  <Ionicons name="close" size={14} color="#073B25" />
                 </Pressable>
               </View>
               <Text className="flex-1 text-xs font-sans text-cream/60">
@@ -428,7 +428,7 @@ export default function PereneScreen() {
               className={`h-10 w-10 items-center justify-center rounded-full ${canSend ? "bg-lime" : "bg-cream/15"}`}
               accessibilityLabel="Send"
             >
-              <Ionicons name="arrow-up" size={20} color={canSend ? "#2A3D2E" : "rgba(245,241,232,0.5)"} />
+              <Ionicons name="arrow-up" size={20} color={canSend ? "#073B25" : "rgba(245,241,232,0.5)"} />
             </Pressable>
           </View>
         </View>

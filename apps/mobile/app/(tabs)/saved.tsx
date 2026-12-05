@@ -45,7 +45,7 @@ function EmptyState() {
   return (
     <View className="items-center gap-5 py-20">
       <View className="h-20 w-20 items-center justify-center rounded-full bg-forest/6">
-        <Ionicons name="heart-outline" size={36} color="rgba(42,61,46,0.25)" />
+        <Ionicons name="heart-outline" size={36} color="rgba(7,59,37,0.25)" />
       </View>
       <View className="items-center gap-2">
         <Text className="font-display text-2xl text-forest">No saved looks yet</Text>
@@ -78,7 +78,7 @@ export default function SavedScreen() {
         columnWrapperStyle={{ justifyContent: "space-between" }}
         contentContainerStyle={{ paddingHorizontal: 24, paddingVertical: 32 }}
         refreshControl={
-          <RefreshControl refreshing={isRefetching} onRefresh={onRefresh} tintColor="#2A3D2E" />
+          <RefreshControl refreshing={isRefetching} onRefresh={onRefresh} tintColor="#073B25" />
         }
         ListHeaderComponent={<Header count={count} />}
         renderItem={({ item }) => <SavedCard item={item} />}

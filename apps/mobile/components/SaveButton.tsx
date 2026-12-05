@@ -31,7 +31,7 @@ export function SaveButton({
       <Ionicons
         name={saved ? "heart" : "heart-outline"}
         size={16}
-        color={saved ? "#FFFFFF" : "#2A3D2E"}
+        color={saved ? "#FFFFFF" : "#073B25"}
       />
       <Text
         className={`text-sm font-sans-bold ${saved ? "text-white" : "text-forest/70"}`}

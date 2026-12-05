@@ -34,7 +34,7 @@ export function SaveHeart({
       <Ionicons
         name={saved ? "heart" : "heart-outline"}
         size={18}
-        color={saved ? "#FFFFFF" : "#2A3D2E"}
+        color={saved ? "#FFFFFF" : "#073B25"}
       />
     </Pressable>
   );

@@ -15,11 +15,11 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: "#2A3D2E",
-        tabBarInactiveTintColor: "rgba(42,61,46,0.4)",
+        tabBarActiveTintColor: "#073B25",
+        tabBarInactiveTintColor: "rgba(7,59,37,0.4)",
         tabBarStyle: {
           backgroundColor: "#F5F1E8",
-          borderTopColor: "rgba(42,61,46,0.08)",
+          borderTopColor: "rgba(7,59,37,0.08)",
         },
         tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
       }}
@@ -88,7 +88,7 @@ export default function TabsLayout() {
         style={{ bottom: insets.bottom + 66 }}
         className="absolute right-5 h-14 w-14 items-center justify-center rounded-full bg-lime shadow-lg active:opacity-80"
       >
-        <Ionicons name="add" size={30} color="#2A3D2E" />
+        <Ionicons name="add" size={30} color="#073B25" />
       </Pressable>
     </View>
   );

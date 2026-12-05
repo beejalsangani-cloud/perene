@@ -2,7 +2,7 @@
 // Keep in lock-step with the web app's inline hex usage and globals.css.
 
 export const COLORS = {
-  forest: "#2A3D2E",
+  forest: "#073B25",
   cream: "#F5F1E8",
   lime: "#C4E552",
   gold: "#C9A87C",

@@ -80,12 +80,12 @@ export default function CameraScreen() {
             onPress={close}
             className="h-10 w-10 items-center justify-center rounded-full bg-forest/8 active:opacity-70"
           >
-            <Ionicons name="close" size={20} color="#2A3D2E" />
+            <Ionicons name="close" size={20} color="#073B25" />
           </Pressable>
         </View>
         <View className="flex-1 items-center justify-center px-10">
           <View className="mb-6 h-16 w-16 items-center justify-center rounded-2xl bg-lime/25">
-            <Ionicons name="camera-outline" size={30} color="#2A3D2E" />
+            <Ionicons name="camera-outline" size={30} color="#073B25" />
           </View>
           <Text className="text-center font-display text-3xl text-forest">
             Camera access

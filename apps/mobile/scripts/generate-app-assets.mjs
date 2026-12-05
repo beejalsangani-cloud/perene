@@ -15,7 +15,7 @@ import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 import { mkdir } from "node:fs/promises";
 
-const FOREST = "#2A3D2E";
+const FOREST = "#073B25";
 const CREAM = "#F5F1E8";
 
 // The P glyph — two filled contours (stem + swooping tail, then crescent bowl),

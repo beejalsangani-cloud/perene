@@ -106,7 +106,7 @@ export default function NewOutfitScreen() {
           hitSlop={12}
           className="h-9 w-9 items-center justify-center rounded-full bg-forest/5 active:opacity-70"
         >
-          <Ionicons name="close" size={20} color="#2A3D2E" />
+          <Ionicons name="close" size={20} color="#073B25" />
         </Pressable>
       </View>
 
@@ -143,7 +143,7 @@ export default function NewOutfitScreen() {
             multiline
             numberOfLines={4}
             placeholder="e.g. First date at a rooftop bar on a warm Friday evening…"
-            placeholderTextColor="#2A3D2E4D"
+            placeholderTextColor="#073B254D"
             textAlignVertical="top"
             className="min-h-[110px] rounded-2xl border-2 border-forest/12 bg-white px-5 py-4 text-sm leading-relaxed text-forest"
           />
@@ -158,7 +158,7 @@ export default function NewOutfitScreen() {
             value={location}
             onChangeText={setLocation}
             placeholder="e.g. Miami, FL"
-            placeholderTextColor="#2A3D2E4D"
+            placeholderTextColor="#073B254D"
             className="rounded-xl border-2 border-forest/12 bg-white px-4 py-3 text-sm text-forest"
           />
         </View>

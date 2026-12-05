@@ -227,7 +227,7 @@ export default function ConfirmItemScreen() {
           onPress={close}
           className="h-9 w-9 items-center justify-center rounded-full bg-forest/8 active:opacity-70"
         >
-          <Ionicons name="close" size={18} color="#2A3D2E" />
+          <Ionicons name="close" size={18} color="#073B25" />
         </Pressable>
       </View>
 
@@ -385,7 +385,7 @@ export default function ConfirmItemScreen() {
             value={notes}
             onChangeText={setNotes}
             placeholder="e.g. Runs small, dry clean only…"
-            placeholderTextColor="rgba(42,61,46,0.3)"
+            placeholderTextColor="rgba(7,59,37,0.3)"
             multiline
             className="min-h-[64px] rounded-xl border-2 border-forest/12 bg-white px-4 py-3 text-sm font-sans text-forest"
             textAlignVertical="top"
